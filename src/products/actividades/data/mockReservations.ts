@@ -1,0 +1,41 @@
+import type { Reservation } from '@shared/types';
+
+export const actividadesMockReservations: Reservation[] = [
+  {
+    id: 'res-12',
+    monthGroup: 'Próximos viajes',
+    isUpcoming: true,
+    category: 'Actividad',
+    typeLabel: 'Actividad',
+    status: 'Aprobada',
+    purchaseDate: '08 Dic. 25',
+    reference: 'ON5508-PN1592',
+    description: 'Tour Islas del Rosario',
+    routeTitle: '19 Mar. 27 - Pasadía Islas del Rosario con almuerzo',
+    receiptNumber: '00053',
+    reason: '00 - Aprobada',
+    baseFare: 240000,
+    airportTax: 0,
+    otherTaxes: 45600,
+    totalWithoutAdminFee: 285600,
+    totalFare: 298000,
+    currency: 'COP',
+    paymentInfo: {
+      method: 'Tarjeta',
+      status: 'Confirmada',
+      cardBrand: 'VISA',
+      last4: '4582',
+      installments: 1,
+      transactionDate: '08/Dic/2025',
+      authorizationCode: '180412',
+    },
+    tripDetails: {
+      dateSummary: '19 Mar. 27',
+      providerSummary: 'Muelle La Bodeguita, puerta 4 · Salida 08:30 (Civitatis)',
+      locationSummary: 'Día completo · Cartagena',
+      includedItems: 'Transporte en lancha rápida, almuerzo típico y bebida de bienvenida.',
+      importantNotes: 'Llevar documento de identidad original y protector solar.',
+    },
+    assignedPassengers: ['Daniel Galvis (Adulto)', 'María Gómez (Adulto)'],
+  },
+];

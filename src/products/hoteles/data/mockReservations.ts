@@ -1,0 +1,66 @@
+import type { Reservation } from '@shared/types';
+
+export const hotelesMockReservations: Reservation[] = [
+  {
+    id: 'res-02',
+    monthGroup: 'Próximos viajes',
+    isUpcoming: true,
+    category: 'Hotel',
+    typeLabel: 'Hotel',
+    status: 'Aprobada',
+    purchaseDate: '22 Nov. 25',
+    reference: 'ON8003-PN1578',
+    roomLocators: '7375303941855*7998566600077*7343885052920',
+    roomDetails: [
+      {
+        roomName: 'Habitación Doble Superior',
+        adults: 2,
+        children: 0,
+        locator: '7375303941855',
+      },
+      {
+        roomName: 'Habitación Doble Superior',
+        adults: 1,
+        children: 1,
+        locator: '7998566600077',
+      },
+      {
+        roomName: 'Habitación Estándar',
+        adults: 1,
+        children: 0,
+        locator: '7343885052920',
+      },
+    ],
+    description: 'Hotel Plaza Cartagena',
+    routeTitle: '22 al 25 Dic. 26 - Hotel Plaza Cartagena',
+    receiptNumber: '00012',
+    reason: '00 - Aprobada',
+    paymentInfo: {
+      method: 'Tarjeta regalo',
+      status: 'Confirmada',
+      notes: 'Redimida con Bono Regalo Aviatur.',
+    },
+    baseFare: 420000,
+    airportTax: 115000,
+    otherTaxes: 79800,
+    totalWithoutAdminFee: 614800,
+    totalFare: 650000,
+    currency: 'COP',
+    tripDetails: {
+      dateSummary: '22 al 25 Dic. 26',
+      providerSummary: 'Hotel Plaza Cartagena · 3 noches con desayuno incluido',
+      locationSummary: 'Centro Histórico, Cartagena',
+      roomSummary: '3 Habitaciones Dobles Superiores · 4 adultos',
+      checkIn: '22 Dic. 26 · 15:00',
+      checkOut: '25 Dic. 26 · 13:00',
+      importantNotes: 'Se admiten niños. No se permiten mascotas ni camas plegables adicionales.',
+    },
+    assignedPassengers: [
+      'Daniel Galvis (Adulto)',
+      'María Gómez (Adulto)',
+      'Carlos Ruiz (Adulto)',
+      'Laura Méndez (Adulto)',
+      'Sofía Galvis (Niño)',
+    ],
+  },
+];

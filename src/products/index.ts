@@ -1,0 +1,14 @@
+export * from './types';
+export * from './registry';
+export { vuelosProduct } from './vuelos/meta';
+export { hotelesProduct } from './hoteles/meta';
+export { vueloHotelProduct } from './vuelo-hotel/meta';
+export { armeSuPlanProduct } from './arme-su-plan/meta';
+export { paquetesProduct } from './paquetes/meta';
+export { crucerosProduct } from './cruceros/meta';
+export { autosProduct } from './autos/meta';
+export { actividadesProduct } from './actividades/meta';
+export { parquesProduct } from './parques/meta';
+export { asistenciaProduct } from './asistencia/meta';
+export { tarjetaRegaloProduct } from './tarjeta-regalo/meta';
+export { trenesProduct } from './trenes/meta';
