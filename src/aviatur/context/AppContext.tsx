@@ -88,10 +88,14 @@ interface AppContextType {
   setActiveVertical: (v: SearchVertical) => void;
 
   lastSearch: FlightSearchQuery | null;
+  sessionFlightSearch: FlightSearchQuery | null;
   recentSearches: FlightSearchQuery[];
   performSearch: (query: FlightSearchQuery) => void;
+  removeRecentSearch: (idx: number) => void;
+  clearRecentSearches: () => void;
 
   lastHotelSearch: HotelSearchSession | null;
+  sessionHotelSearch: HotelSearchSession | null;
   recentHotelSearches: HotelSearchSession[];
   selectedHotelForRoomList: SelectedHotelSnapshot | null;
   hotelCheckoutDraft: HotelCheckoutDraft | null;
@@ -186,12 +190,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lastSearch, setLastSearch] = useState<FlightSearchQuery | null>(
     saved.recentSearches?.[0] ?? null
   );
+  const [sessionFlightSearch, setSessionFlightSearch] = useState<FlightSearchQuery | null>(null);
   const [recentSearches, setRecentSearches] = useState<FlightSearchQuery[]>(
     saved.recentSearches ?? []
   );
   const [lastHotelSearch, setLastHotelSearch] = useState<HotelSearchSession | null>(
     saved.lastHotelSearch ?? saved.recentHotelSearches?.[0] ?? null
   );
+  const [sessionHotelSearch, setSessionHotelSearch] = useState<HotelSearchSession | null>(null);
   const [recentHotelSearches, setRecentHotelSearches] = useState<HotelSearchSession[]>(
     saved.recentHotelSearches ?? []
   );
@@ -441,6 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const hash = window.location.hash.replace('#/', '').replace('#', '');
       const validRoutes: RoutePath[] = [
         'home',
+        'agencia',
         'resultados',
         'checkout',
         'hoteles/disponibilidad',
@@ -493,6 +500,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const performSearch = (query: FlightSearchQuery) => {
     setLastSearch(query);
+    setSessionFlightSearch(query);
     setRecentSearches((prev) => {
       const filtered = prev.filter(
         (q) => !(q.origin === query.origin && q.destination === query.destination && q.vertical === query.vertical)
@@ -508,6 +516,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const performHotelSearch = (query: HotelSearchSession) => {
     setLastHotelSearch(query);
+    setSessionHotelSearch(query);
     setRecentHotelSearches((prev) => {
       const filtered = prev.filter(
         (q) =>
@@ -870,9 +879,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         activeVertical,
         setActiveVertical,
         lastSearch,
+        sessionFlightSearch,
         recentSearches,
         performSearch,
+        removeRecentSearch: (idx: number) => {
+          setRecentSearches((prev) => prev.filter((_, i) => i !== idx));
+        },
+        clearRecentSearches: () => {
+          setRecentSearches([]);
+        },
         lastHotelSearch,
+        sessionHotelSearch,
         recentHotelSearches,
         selectedHotelForRoomList,
         hotelCheckoutDraft,

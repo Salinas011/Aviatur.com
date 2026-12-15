@@ -20,31 +20,31 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-full transition-all select-none';
+    'inline-flex items-center justify-center gap-1.5 font-medium rounded-full transition-all select-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
   const sizeStyles: Record<ButtonSize, string> = {
-    xs: 'px-3.5 py-2 text-xs min-h-[2.25rem]',
-    sm: 'px-5 py-2.5 text-sm min-h-[2.5rem]',
+    xs: 'px-3.5 py-2 text-xs leading-[1.4] min-h-[2.75rem] tablet:min-h-[2.25rem]',
+    sm: 'px-5 py-2.5 text-sm min-h-[2.75rem] tablet:min-h-[2.5rem]',
     lg: 'px-6 py-3 text-base min-h-[2.75rem]',
     xl: 'px-8 py-3.5 text-base min-h-[3rem]',
   };
 
   const variantStyles: Record<ButtonVariant, string> = {
     primary: disabled
-      ? 'bg-[#E2E8F0] text-[#475569] cursor-not-allowed'
-      : 'bg-[#008767] hover:bg-[#007055] text-white shadow-sm cursor-pointer active:scale-[0.98]',
+      ? 'bg-[var(--ds-gray-200)] text-[var(--ds-gray-700)] cursor-not-allowed'
+      : 'bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-[var(--ds-white)] shadow-sm cursor-pointer active:scale-[0.98]',
     secondary: disabled
-      ? 'bg-[#E2E8F0] text-[#475569] cursor-not-allowed'
-      : 'bg-white text-[#042A44] border border-gray-300/80 shadow-[0px_2px_6px_rgba(4,42,68,0.08),0px_1px_2px_rgba(4,42,68,0.05)] hover:bg-[#F4F6F8] hover:border-[#005CB9]/30 hover:shadow-[0px_3px_10px_rgba(4,42,68,0.1)] cursor-pointer active:scale-[0.98]',
+      ? 'bg-[var(--ds-gray-200)] text-[var(--ds-gray-700)] cursor-not-allowed'
+      : 'bg-[var(--ds-white)] text-[var(--ds-secondary)] shadow-[var(--ds-shadow-lg)] hover:bg-[var(--ds-surface)] focus-visible:outline-[var(--ds-primary)] cursor-pointer active:scale-[0.98]',
     stroke: disabled
-      ? 'border border-[#CBD5E1] text-[#64748B] cursor-not-allowed'
-      : 'bg-white border border-gray-300 text-[#042A44] hover:bg-gray-50 cursor-pointer',
+      ? 'border border-[var(--ds-gray-300)] text-[var(--ds-gray-700)] cursor-not-allowed'
+      : 'bg-[var(--ds-white)] border border-[var(--ds-gray-300)] text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-gray-500)] cursor-pointer active:scale-[0.98]',
     ghost: disabled
-      ? 'text-[#64748B] cursor-not-allowed'
-      : 'text-[#005CB9] hover:bg-blue-50/70 cursor-pointer',
+      ? 'text-[var(--ds-gray-700)] cursor-not-allowed'
+      : 'text-[var(--ds-primary)] underline underline-offset-4 hover:bg-[var(--ds-primary-25)] cursor-pointer',
     transparent: disabled
-      ? 'text-[#64748B] cursor-not-allowed'
-      : 'bg-transparent text-[#042A44] hover:bg-gray-100/70 cursor-pointer',
+      ? 'bg-[var(--ds-white)]/20 text-[var(--ds-white)]/60 cursor-not-allowed'
+      : 'bg-[var(--ds-white)]/25 backdrop-blur-xs border border-[var(--ds-white)]/35 text-[var(--ds-white)] shadow-[var(--ds-shadow-lg)] hover:bg-[var(--ds-white)]/35 cursor-pointer active:scale-[0.98]',
   };
 
   return (

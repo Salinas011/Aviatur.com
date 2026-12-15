@@ -154,6 +154,7 @@ export interface HotelReviewItem {
   stayInfo: string;
   liked?: string;
   comment: string;
+  categories?: string[];
   hasPhotos?: boolean;
   sourceLabel?: string;
   language?: 'es' | 'en';

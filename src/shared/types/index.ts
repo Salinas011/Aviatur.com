@@ -174,6 +174,7 @@ export interface Passenger {
 
 export type RoutePath =
   | 'home'
+  | 'agencia'
   | 'resultados'
   | 'checkout'
   | 'hoteles/disponibilidad'

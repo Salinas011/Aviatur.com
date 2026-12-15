@@ -508,11 +508,11 @@ export const MiCuentaView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-2">
-          <Button type="button" variant="secondary" size="sm" onClick={handleBackFromPersonal}>
+        <div className="flex flex-col tablet:flex-row tablet:items-center gap-3 pt-2">
+          <Button type="button" variant="secondary" size="sm" onClick={handleBackFromPersonal} className="w-full tablet:w-auto">
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={!hasPersonalChanges}>
+          <Button type="submit" variant="primary" size="sm" disabled={!hasPersonalChanges} className="w-full tablet:w-auto">
             Actualizar datos
           </Button>
         </div>
@@ -715,7 +715,7 @@ export const MiCuentaView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex flex-col tablet:flex-row tablet:items-center gap-3 pt-2">
           <Button
             type="button"
             variant="secondary"
@@ -725,10 +725,11 @@ export const MiCuentaView: React.FC = () => {
               setBillingSubmitted(false);
               setSubView('overview');
             }}
+            className="w-full tablet:w-auto"
           >
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm">
+          <Button type="submit" variant="primary" size="sm" className="w-full tablet:w-auto">
             {billingInfo ? 'Guardar datos' : 'Agregar datos'}
           </Button>
         </div>

@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="15" viewBox="0 0 20 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="contents">
+<path id="background" d="M0 0V15H20V0H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#C51918"/>
+<mask id="mask0_0_4" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="15">
+<path id="background_2" d="M0 0V15H20V0H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_4)">
+<g id="mark">
+<path id="cross" d="M8.75 0H11.25V6.25H20V8.75H11.25V15H8.75V8.75H0V6.25H8.75V0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F7FCFF"/>
+</g>
+<rect id="blue" width="8.75" height="6.25" fill="#4257BF"/>
+<rect id="blue_2" x="11.25" y="8.75" width="8.75" height="6.25" fill="#4257BF"/>
+<g id="mark_2">
+<path id="Path 21" d="M8.52307 6.9442L9.14523 7.00375C9.03874 8.11632 9.17712 8.58511 9.40199 8.58511V9.21011C8.62425 9.21011 8.38407 8.39648 8.52307 6.9442Z" fill="#309404"/>
+<path id="Path 21_2" d="M11.5167 6.9442L10.8945 7.00375C11.001 8.11632 10.8626 8.58511 10.6377 8.58511V9.21011C11.4155 9.21011 11.6557 8.39648 11.5167 6.9442Z" fill="#309404"/>
+<rect id="Rectangle 16" x="9.20455" y="6.68269" width="0.590909" height="0.923077" fill="#003994"/>
+<path id="Rectangle 16_2" d="M10.1136 7.77884H10.7045V8.24737C10.7045 8.49841 10.501 8.70192 10.25 8.70192H10.1136V7.77884Z" fill="#003994"/>
+<rect id="Rectangle 16_3" x="10.0682" y="6.625" width="0.590909" height="0.923077" fill="#DE2110"/>
+<path id="Rectangle 16_4" d="M9.20455 7.77884H9.79546V8.70192H9.65909C9.40805 8.70192 9.20455 8.49841 9.20455 8.24737V7.77884Z" fill="#DE2110"/>
+<path id="Path 22" d="M8.95902 6.63085L8.54098 6.16624C8.98244 5.76902 9.44254 5.5625 9.91639 5.5625C10.3902 5.5625 10.8503 5.76902 11.2918 6.16624L10.8738 6.63085C10.5394 6.33001 10.2219 6.1875 9.91639 6.1875C9.61087 6.1875 9.29337 6.33001 8.95902 6.63085Z" fill="#00319C"/>
+<path id="Path 22_2" d="M9.00448 9.74623L8.58643 9.28162C9.0279 8.8844 9.48799 8.67788 9.96184 8.67788C10.4357 8.67788 10.8958 8.8844 11.3373 9.28162L10.9192 9.74623C10.5849 9.44539 10.2674 9.30288 9.96184 9.30288C9.65632 9.30288 9.33883 9.44539 9.00448 9.74623Z" fill="#DE2110"/>
+</g>
+</g>
+</g>
+</svg>

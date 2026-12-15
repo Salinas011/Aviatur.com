@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@aviatur/context/AppContext';
+import { HotelAvailabilitySkeleton } from '@shared/components/SkeletonBlocks';
 import { List, Map as MapIcon, X } from 'lucide-react';
 import { HotelSearch } from './HotelSearch';
 import { HotelTopBar, type HotelTopBarSearchSummary } from './HotelTopBar';
@@ -187,6 +188,32 @@ export const HotelAvailabilityView: React.FC = () => {
   const [isModifyModalOpen, setIsModifyModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [filters, setFilters] = useState<HotelFilterState>(INITIAL_HOTEL_FILTERS);
+  const [isLoading, setIsLoading] = useState(true);
+  const loadingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    loadingTimerRef.current = window.setTimeout(() => {
+      setIsLoading(false);
+      loadingTimerRef.current = null;
+    }, 300);
+    return () => {
+      if (loadingTimerRef.current !== null) {
+        window.clearTimeout(loadingTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleFiltersUpdate = (nextFilters: HotelFilterState) => {
+    setFilters(nextFilters);
+    if (loadingTimerRef.current !== null) {
+      window.clearTimeout(loadingTimerRef.current);
+    }
+    setIsLoading(true);
+    loadingTimerRef.current = window.setTimeout(() => {
+      setIsLoading(false);
+      loadingTimerRef.current = null;
+    }, 240);
+  };
 
   const nights = useMemo(() => {
     const diffMs =
@@ -278,13 +305,15 @@ export const HotelAvailabilityView: React.FC = () => {
         {/* 2. Filter Pills Bar */}
         <HotelFiltersBar
           filters={filters}
-          onChange={setFilters}
+          onChange={handleFiltersUpdate}
           onOpenAllFiltersModal={() => setIsFilterModalOpen(true)}
         />
 
         {/* 3. Subtitle Line */}
         <p className="text-sm font-medium text-[var(--ds-primary)]">
-          Hoteles en {searchSummary.destination} • {filteredHotels.length} resultados
+          {isLoading
+            ? `Buscando hoteles disponibles en ${searchSummary.destination}...`
+            : `Hoteles en ${searchSummary.destination} • ${filteredHotels.length} resultados`}
         </p>
 
         {/* 4. Split View: List + Map */}
@@ -293,7 +322,9 @@ export const HotelAvailabilityView: React.FC = () => {
           <div
             className={`space-y-4 ${mobileShowMap ? 'hidden desk:block' : 'block'}`}
           >
-            {filteredHotels.length === 0 ? (
+            {isLoading ? (
+              <HotelAvailabilitySkeleton />
+            ) : filteredHotels.length === 0 ? (
               <div className="rounded-[var(--ds-radius-16)] border border-[var(--ds-gray-200)] bg-[var(--ds-surface)] p-8 text-center space-y-3">
                 <p className="text-base font-bold text-[var(--ds-secondary)]">
                   No se encontraron hoteles con los filtros seleccionados
@@ -367,7 +398,7 @@ export const HotelAvailabilityView: React.FC = () => {
         isOpen={isFilterModalOpen}
         filters={filters}
         onClose={() => setIsFilterModalOpen(false)}
-        onApply={setFilters}
+        onApply={handleFiltersUpdate}
       />
 
       {/* Modificar Búsqueda Modal */}
@@ -404,6 +435,7 @@ export const HotelAvailabilityView: React.FC = () => {
                   paymentMode: lastHotelSearch?.paymentMode ?? 'online',
                 });
                 setIsModifyModalOpen(false);
+                handleFiltersUpdate(filters);
                 showToast('Búsqueda actualizada', params.destination);
               }}
             />

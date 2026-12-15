@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="15" viewBox="0 0 20 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="contents">
+<path id="background" d="M0 0V15H20V0H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#2E42A5"/>
+<mask id="mask0_0_4" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="15">
+<path id="background_2" d="M0 0V15H20V0H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_4)">
+<path id="top" d="M0 0V7H20V0H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FECA00"/>
+<path id="bottom" d="M0 11V15H20V11H0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E31D1C"/>
+</g>
+</g>
+</svg>

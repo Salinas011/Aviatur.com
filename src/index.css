@@ -19,11 +19,25 @@
 
     /* Design System Fundamentals ✨ — Tokens Color */
     --ds-primary: #005CB9;
-    --ds-secondary: #042A44;
+    --ds-primary-hover: #00448A;
+    --ds-primary-25: #F0F7FF;
     --ds-primary-50: #E3F1FF;
+    --ds-primary-100: #C6E2FF;
+    --ds-primary-200: #A3CEFC;
+    --ds-primary-300: #7AB5F5;
+    --ds-primary-400: #4D95EB;
+    --ds-secondary: #042A44;
+    --ds-secondary-600: #004C98;
+    --ds-secondary-700: #003D78;
+    --ds-secondary-800: #09325F;
+    --ds-secondary-900: #072E50;
+    --ds-hero-hotel-bg: #1B2A38;
+    --ds-dashboard-bg: #F4F6F8;
+    --ds-text-paragraph: #2F2F2F;
     --ds-success-50: #EBFEF7;
     --ds-success-600: #008F72;
     --ds-success-800: #036251;
+    --ds-warning-main: #E36C13;
     --ds-warning: #8A5A00;
     --ds-warning-50: #FFF6E0;
     --ds-alert: #F5B82E;
@@ -36,9 +50,23 @@
     --ds-gray-50: #FCFCFC;
     --ds-gray-100: #F0F0F0;
     --ds-gray-200: #EBEBEB;
+    --ds-gray-300: #D9D9D9;
+    --ds-gray-400: #D1D1D1;
+    --ds-gray-500: #B1B1B1;
     --ds-gray-600: #8B8B8B;
     --ds-gray-700: #727272;
     --ds-gray-800: #5A5A5A;
+    --ds-gray-900: #3A3A3A;
+    --ds-skeleton-base: #EEF2F6;
+    --ds-skeleton-highlight: #F8FAFC;
+    --ds-scrim: rgba(4, 42, 68, 0.45);
+    --ds-hero-scrim-top: rgba(4, 42, 68, 0.85);
+    --ds-hero-scrim-mid: rgba(4, 42, 68, 0.55);
+    --ds-hero-scrim-bottom: rgba(4, 42, 68, 0.80);
+
+    /* Design System Fundamentals ✨ — Typography */
+    --ds-font-heading: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --ds-font-body: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     /* Design System Fundamentals ✨ — Effect Styles (Shadows) */
     --ds-shadow-lg: 0 1px 14px 1px rgba(0, 0, 0, 0.10);
@@ -52,6 +80,36 @@
     --ds-radius-pill: 9999px;
   }
 
+  /* Tema alternativo para la subpágina de agencia independiente (#/agencia — Travesía Viajes) */
+  [data-brand='travesia'] {
+    --color-avia-primary: #B45309;
+    --color-avia-navy: #132A2E;
+    --color-avia-green: #0F766E;
+    --color-avia-text: #132A2E;
+
+    --ds-primary: #B45309;
+    --ds-primary-hover: #92400E;
+    --ds-primary-25: #FFFBEB;
+    --ds-primary-50: #FEF3C7;
+    --ds-primary-100: #FDE68A;
+    --ds-primary-200: #FCD34D;
+    --ds-primary-300: #FBBF24;
+    --ds-primary-400: #F59E0B;
+    --ds-secondary: #132A2E;
+    --ds-secondary-600: #1B3B40;
+    --ds-secondary-700: #163237;
+    --ds-secondary-800: #11282C;
+    --ds-secondary-900: #0D2023;
+    --ds-hero-hotel-bg: #1F2421;
+    --ds-action: #0F766E;
+    --ds-action-hover: #115E59;
+    --ds-surface: #F7F6F2;
+    --ds-scrim: rgba(19, 42, 46, 0.48);
+    --ds-hero-scrim-top: rgba(19, 42, 46, 0.85);
+    --ds-hero-scrim-mid: rgba(19, 42, 46, 0.55);
+    --ds-hero-scrim-bottom: rgba(19, 42, 46, 0.82);
+  }
+
   html {
     font-size: 100%;
     scroll-behavior: smooth;
@@ -60,14 +118,24 @@
 
   body {
     margin: 0;
-    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: clip;
+    font-family: var(--ds-font-body);
     font-size: 1rem;
     line-height: 1.5;
-    color: #042A44;
-    background-color: #FFFFFF;
+    color: var(--ds-text-paragraph);
+    background-color: var(--ds-white);
     text-align: left;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--ds-font-heading);
   }
 
   #root {
@@ -89,13 +157,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid #005CB9;
+    outline: 2px solid var(--ds-primary);
     outline-offset: 2px;
   }
 
   aside :focus-visible,
   footer :focus-visible {
-    outline: 2px solid #FFFFFF;
+    outline: 2px solid var(--ds-white);
     outline-offset: 2px;
   }
 }
@@ -142,16 +210,82 @@
 
   to {
     opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes scaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(0.25rem);
+  }
+}
+
+@keyframes slideDownSheet {
+  from {
+    opacity: 1;
     transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes panelSwitch {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-out {
+  animation: fadeOut 170ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .animate-scale-in {
-  animation: scaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: scaleIn 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-out {
+  animation: scaleOut 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .animate-slide-in {
@@ -159,7 +293,19 @@
 }
 
 .animate-sheet-up {
-  animation: slideUpSheet 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUpSheet 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-down {
+  animation: slideDownSheet 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-panel-switch {
+  animation: panelSwitch 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,6 +329,233 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Motion & interaction utilities (Aviatur UI) */
+@keyframes aviaShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes aviaHeartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.26);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.avia-skeleton {
+  background: linear-gradient(90deg, var(--ds-skeleton-base) 20%, var(--ds-skeleton-highlight) 50%, var(--ds-skeleton-base) 80%);
+  background-size: 200% 100%;
+  animation: aviaShimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.avia-scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.992);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.avia-scroll-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+@keyframes aviaCardReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.avia-stagger-card {
+  opacity: 0;
+}
+
+.avia-scroll-reveal[data-visible='true'] .avia-stagger-card {
+  animation: aviaCardReveal 340ms cubic-bezier(0.22, 1, 0.36, 1) var(--avia-delay, 0ms) both;
+}
+
+/* Divulgación progresiva animada en Mobile (<= 720px); en Tablet+ pasa transparente al grid padre */
+.avia-mobile-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 280ms;
+}
+
+.avia-mobile-disclosure[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms,
+    visibility 0ms linear 0ms;
+}
+
+.avia-mobile-disclosure-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.avia-mobile-disclosure[data-open='true']>.avia-mobile-disclosure-inner {
+  overflow: visible;
+}
+
+@media (max-width: 720px) {
+
+  .avia-flight-form-row>.avia-mobile-disclosure[data-open='false'],
+  .avia-hotel-form-row>.avia-mobile-disclosure[data-open='false'] {
+    margin-top: -0.625rem;
+  }
+}
+
+@media (min-width: 721px) {
+
+  .avia-mobile-disclosure,
+  .avia-mobile-disclosure-inner {
+    display: contents;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .avia-scroll-reveal,
+  .avia-stagger-card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .avia-scroll-reveal[data-visible='true'] .avia-stagger-card {
+    animation: none;
+  }
+
+  .avia-mobile-disclosure {
+    transition: none;
+  }
+}
+
+.avia-heart-pop {
+  animation: aviaHeartPop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avia-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avia-accordion-content[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.avia-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avia-accordion-content[data-open='true']>.avia-accordion-inner {
+  opacity: 1;
+}
+
+.avia-accordion-content[data-open='true'][data-popover-open='true']>.avia-accordion-inner {
+  overflow: visible;
+}
+
+.avia-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.avia-snap-track {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.avia-snap-item {
+  scroll-snap-align: start;
+}
+
+/* Scrims WCAG 2.2 AA (>= 4.5:1) para banners fotográficos */
+.avia-banner-scrim-wide,
+.avia-banner-scrim-card {
+  background: linear-gradient(180deg, rgba(10, 25, 47, 0.30) 0%, rgba(10, 25, 47, 0.88) 100%);
+}
+
+@media (min-width: 721px) {
+  .avia-banner-scrim-wide {
+    background: linear-gradient(90deg,
+        rgba(10, 25, 47, 0.85) 0%,
+        rgba(10, 25, 47, 0.45) 55%,
+        rgba(10, 25, 47, 0.78) 100%);
+  }
+}
+
+/* Buscador de vuelos adaptativo:
+   - Mobile (320-720px): vertical
+   - Tablet (721-950px): 2 filas (Origen+Destino ancho completo, Fechas+Pasajeros+CTA abajo)
+   - Desktop (951px+): 1 sola fila horizontal ajustando proporcionalmente los campos */
+.avia-flight-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: stretch;
+}
+
+@media (min-width: 721px) {
+  .avia-flight-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .avia-flight-route-pair {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 951px) {
+  .avia-flight-form-row {
+    grid-template-columns: minmax(0, 2.25fr) minmax(0, 0.95fr) minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .avia-flight-route-pair {
+    grid-column: auto;
+  }
 }
 
 @media print {

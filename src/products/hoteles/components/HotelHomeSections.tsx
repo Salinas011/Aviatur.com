@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useApp } from '@aviatur/context/AppContext';
+import { ScrollReveal } from '@shared/components/ScrollReveal';
 import {
   User,
   BedDouble,
@@ -188,10 +189,10 @@ export const HotelHomeSections: React.FC<HotelHomeSectionsProps> = ({
   };
 
   return (
-    <div className="bg-[var(--ds-white)] pt-8">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-12 pb-12">
+    <div className="bg-[var(--ds-white)] pt-6 tablet:pt-8 desk:pt-10">
+      <div className="max-w-[1280px] mx-auto px-4 tablet:px-8 space-y-12 tablet:space-y-16 desk:space-y-20 pb-12 tablet:pb-16">
         {/* 1. Búsquedas recientes */}
-        <section aria-labelledby="recent-searches-heading" className="pt-4 space-y-6">
+        <section aria-labelledby="recent-searches-heading" className="pt-2 space-y-6">
           <div className="space-y-3">
             <h2
               id="recent-searches-heading"
@@ -234,272 +235,280 @@ export const HotelHomeSections: React.FC<HotelHomeSectionsProps> = ({
         </section>
 
         {/* 2. Recomendados Aviatur — Banners (compartido con Home de Vuelos) */}
-        <section aria-labelledby="hotel-banners-heading" className="space-y-6">
-          <div className="space-y-3">
-            <h2
-              id="hotel-banners-heading"
-              className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
-            >
-              Recomendados Aviatur
-            </h2>
-            <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-              Variedad de ofertas y destinos seleccionados para usted
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {FLIGHT_BANNERS.map((banner) => (
-              <button
-                key={banner.id}
-                type="button"
-                onClick={() => {
-                  if (banner.isHotelRoomList) {
-                    navigateTo('hoteles/room-list');
-                  } else {
-                    performSearch({
-                      vertical: 'Vuelos',
-                      tripType: 'roundTrip',
-                      origin: 'Bogotá (BOG)',
-                      destination: banner.destination,
-                      departureDate: '2026-12-10',
-                      returnDate: '2026-12-15',
-                      passengersCount: 2,
-                      cabinClass: 'Económica',
-                    });
-                  }
-                }}
-                className="group relative h-[230px] rounded-[var(--ds-radius-16)] overflow-hidden flex flex-col justify-end px-4 py-6 text-left cursor-pointer"
+        <ScrollReveal>
+          <section aria-labelledby="hotel-banners-heading" className="space-y-6">
+            <div className="space-y-3">
+              <h2
+                id="hotel-banners-heading"
+                className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
               >
-                <img
-                  src={banner.image}
-                  alt={banner.alt}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-b from-[#001E32]/0 via-[#001E32]/60 to-[#001E32]/80"
-                />
-                <span className="relative z-10 text-lg font-bold text-white leading-[1.5]">
-                  {banner.title}
-                </span>
-              </button>
-            ))}
-          </div>
+                Recomendados Aviatur
+              </h2>
+              <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                Variedad de ofertas y destinos seleccionados para usted
+              </p>
+            </div>
 
-          {/* Full-width bottom banner */}
-          <button
-            type="button"
-            onClick={() => navigateTo('hoteles/room-list')}
-            className="group relative w-full h-[230px] rounded-[var(--ds-radius-16)] overflow-hidden flex flex-col justify-end px-4 sm:px-6 py-6 text-left cursor-pointer"
-          >
-            <img
-              src="/assets/hoteles-home/banner-4.png"
-              alt="Muelle sobre el mar al atardecer con luces cálidas"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#001E32]/0 via-[#001E32]/60 to-[#001E32]/80"
-            />
-            <span className="relative z-10 text-lg font-bold text-white leading-[1.5]">
-              Descubra la libertad de cómo y dónde viajar. Reserve aquí
-            </span>
-          </button>
-        </section>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {FLIGHT_BANNERS.map((banner, idx) => (
+                <button
+                  key={banner.id}
+                  type="button"
+                  onClick={() => {
+                    if (banner.isHotelRoomList) {
+                      navigateTo('hoteles/room-list');
+                    } else {
+                      performSearch({
+                        vertical: 'Vuelos',
+                        tripType: 'roundTrip',
+                        origin: 'Bogotá (BOG)',
+                        destination: banner.destination,
+                        departureDate: '2026-12-10',
+                        returnDate: '2026-12-15',
+                        passengersCount: 2,
+                        cabinClass: 'Económica',
+                      });
+                    }
+                  }}
+                  style={{ '--avia-delay': `${idx * 60}ms` } as React.CSSProperties}
+                  className="avia-stagger-card group relative h-[230px] rounded-[var(--ds-radius-16)] overflow-hidden flex flex-col justify-end px-4 py-6 text-left cursor-pointer"
+                >
+                  <img
+                    src={banner.image}
+                    alt={banner.alt}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-b from-[#001E32]/0 via-[#001E32]/60 to-[#001E32]/80"
+                  />
+                  <span className="relative z-10 text-lg font-bold text-white leading-[1.5]">
+                    {banner.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Full-width bottom banner */}
+            <button
+              type="button"
+              onClick={() => navigateTo('hoteles/room-list')}
+              className="group relative w-full h-[230px] rounded-[var(--ds-radius-16)] overflow-hidden flex flex-col justify-end px-4 sm:px-6 py-6 text-left cursor-pointer"
+            >
+              <img
+                src="/assets/hoteles-home/banner-4.png"
+                alt="Muelle sobre el mar al atardecer con luces cálidas"
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#001E32]/0 via-[#001E32]/60 to-[#001E32]/80"
+              />
+              <span className="relative z-10 text-lg font-bold text-white leading-[1.5]">
+                Descubra la libertad de cómo y dónde viajar. Reserve aquí
+              </span>
+            </button>
+          </section>
+        </ScrollReveal>
 
         {/* 3. Recomendados Aviatur — Carrusel de Hoteles */}
-        <section aria-labelledby="hotel-carousel-heading" className="space-y-8">
-          <div className="space-y-3">
-            <h2
-              id="hotel-carousel-heading"
-              className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
-            >
-              Recomendados Aviatur
-            </h2>
-            <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-              En Aviatur encuentre opciones para reservar vuelos, hoteles, paquetes
-              turísticos, cruceros, asistencias de viaje y experiencias en destino,
-              con el respaldo de una agencia de viajes colombiana y asesoría
-              especializada para cada etapa de su viaje.
-            </p>
-          </div>
-
-          <div
-            ref={carouselRef}
-            onScroll={updateScrollButtons}
-            className="flex gap-6 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
-          >
-            {HOTEL_RECOMMENDED_CARDS.map((card) => (
-              <article
-                key={card.id}
-                className="group relative shrink-0 w-[288px] sm:w-[389px] h-[440px] sm:h-[594px] rounded-[var(--ds-radius-16)] shadow-[0_0_10px_0_rgba(0,94,192,0.21)] overflow-hidden flex flex-col justify-end px-4 py-6 snap-start"
+        <ScrollReveal>
+          <section aria-labelledby="hotel-carousel-heading" className="space-y-8">
+            <div className="space-y-3">
+              <h2
+                id="hotel-carousel-heading"
+                className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
               >
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-b from-[#042A44]/0 to-[#042A44]/75"
-                />
-                <div className="relative z-10 flex flex-col items-start gap-6">
-                  <div className="space-y-1 text-white">
-                    <h3 className="text-base font-bold leading-[1.5]">
-                      {card.title}
-                    </h3>
-                    <p className="text-sm sm:text-base font-normal leading-[1.5]">
-                      {card.subtitle}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (card.isRoomList) {
-                        navigateTo('hoteles/room-list');
-                      } else if (card.destinationValue) {
-                        handleSelectDest(card.destinationValue);
-                      }
-                    }}
-                    className="min-h-[44px] px-8 py-3 rounded-full bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-white text-sm sm:text-base font-medium transition-colors cursor-pointer"
-                  >
-                    {card.cta}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+                Recomendados Aviatur
+              </h2>
+              <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                En Aviatur encuentre opciones para reservar vuelos, hoteles, paquetes
+                turísticos, cruceros, asistencias de viaje y experiencias en destino,
+                con el respaldo de una agencia de viajes colombiana y asesoría
+                especializada para cada etapa de su viaje.
+              </p>
+            </div>
 
-          {/* Carousel Controls */}
-          <div className="flex items-center justify-end gap-4">
-            <button
-              type="button"
-              onClick={() => scrollCarousel('prev')}
-              disabled={!canScrollPrev}
-              aria-label="Ver hoteles anteriores"
-              className="w-11 h-11 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            <div
+              ref={carouselRef}
+              onScroll={updateScrollButtons}
+              className="flex gap-6 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
             >
-              <ChevronLeft className="w-[18px] h-[18px]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollCarousel('next')}
-              disabled={!canScrollNext}
-              aria-label="Ver más hoteles recomendados"
-              className="w-11 h-11 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronRight className="w-[18px] h-[18px]" />
-            </button>
-          </div>
-        </section>
+              {HOTEL_RECOMMENDED_CARDS.map((card, idx) => (
+                <article
+                  key={card.id}
+                  style={{ '--avia-delay': `${Math.min(idx, 4) * 55}ms` } as React.CSSProperties}
+                  className="avia-stagger-card group relative shrink-0 w-[288px] sm:w-[389px] h-[440px] sm:h-[594px] rounded-[var(--ds-radius-16)] shadow-[0_0_10px_0_rgba(0,94,192,0.21)] overflow-hidden flex flex-col justify-end px-4 py-6 snap-start"
+                >
+                  <img
+                    src={card.image}
+                    alt={card.alt}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-b from-[#042A44]/0 to-[#042A44]/75"
+                  />
+                  <div className="relative z-10 flex flex-col items-start gap-6">
+                    <div className="space-y-1 text-white">
+                      <h3 className="text-base font-bold leading-[1.5]">
+                        {card.title}
+                      </h3>
+                      <p className="text-sm sm:text-base font-normal leading-[1.5]">
+                        {card.subtitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (card.isRoomList) {
+                          navigateTo('hoteles/room-list');
+                        } else if (card.destinationValue) {
+                          handleSelectDest(card.destinationValue);
+                        }
+                      }}
+                      className="min-h-[44px] px-8 py-3 rounded-full bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-white text-sm sm:text-base font-medium transition-colors cursor-pointer"
+                    >
+                      {card.cta}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Carousel Controls */}
+            <div className="flex items-center justify-end gap-4">
+              <button
+                type="button"
+                onClick={() => scrollCarousel('prev')}
+                disabled={!canScrollPrev}
+                aria-label="Ver hoteles anteriores"
+                className="w-11 h-11 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-[18px] h-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCarousel('next')}
+                disabled={!canScrollNext}
+                aria-label="Ver más hoteles recomendados"
+                className="w-11 h-11 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight className="w-[18px] h-[18px]" />
+              </button>
+            </div>
+          </section>
+        </ScrollReveal>
       </div>
 
       {/* 4. Consejos para una estancia perfecta (Full-bleed surface) */}
-      <section
-        aria-labelledby="hotel-faq-heading"
-        className="bg-[var(--ds-surface)] py-10 px-4 sm:px-8"
-      >
-        <div className="max-w-[1280px] mx-auto space-y-6">
-          <div className="text-center space-y-3 max-w-[68ch] mx-auto">
-            <h2
-              id="hotel-faq-heading"
-              className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
-            >
-              Consejos para una estancia perfecta
-            </h2>
-            <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-              Descubra tips prácticos sobre accesibilidad, servicios, políticas y
-              más para asegurar una experiencia inolvidable en nuestros hoteles.
-            </p>
-          </div>
-
-          {/* Top 3 Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
-              <ConciergeBell
-                className="w-8 h-8 text-[var(--ds-primary)]"
-                aria-hidden="true"
-              />
-              <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
-                ¿Cómo reservo?
-              </h3>
+      <ScrollReveal>
+        <section
+          aria-labelledby="hotel-faq-heading"
+          className="bg-[var(--ds-surface)] py-10 px-4 sm:px-8"
+        >
+          <div className="max-w-[1280px] mx-auto space-y-6">
+            <div className="text-center space-y-3 max-w-[68ch] mx-auto">
+              <h2
+                id="hotel-faq-heading"
+                className="text-xl sm:text-2xl font-bold text-[var(--ds-primary)] leading-[1.5]"
+              >
+                Consejos para una estancia perfecta
+              </h2>
               <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-                Elegir el hotel adecuado es crucial para cualquier tipo de viaje.
-                Aviatur ofrece opciones con ubicación ideal, comodidad, buen
-                servicio y precios accesibles.
+                Descubra tips prácticos sobre accesibilidad, servicios, políticas y
+                más para asegurar una experiencia inolvidable en nuestros hoteles.
               </p>
-            </article>
+            </div>
 
-            <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
-              <Building2
-                className="w-8 h-8 text-[var(--ds-primary)]"
-                aria-hidden="true"
-              />
-              <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
-                Hoteles
-              </h3>
-              <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-                Aviatur ofrece variedad de alojamientos para todos los gustos:
-                hoteles baratos, céntricos, complejos de lujo y resorts todo
-                incluido, ideales para vacaciones.
-              </p>
-            </article>
-
-            <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
-              <CircleDollarSign
-                className="w-8 h-8 text-[var(--ds-primary)]"
-                aria-hidden="true"
-              />
-              <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
-                Reservar habitación
-              </h3>
-              <div className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5] space-y-1">
-                <p>
-                  <strong className="font-medium">Pago en línea:</strong> Escribir
-                  el nombre del hotel y ajustar el precio.
+            {/* Top 3 Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
+                <ConciergeBell
+                  className="w-8 h-8 text-[var(--ds-primary)]"
+                  aria-hidden="true"
+                />
+                <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
+                  ¿Cómo reservo?
+                </h3>
+                <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                  Elegir el hotel adecuado es crucial para cualquier tipo de viaje.
+                  Aviatur ofrece opciones con ubicación ideal, comodidad, buen
+                  servicio y precios accesibles.
                 </p>
-                <p>
-                  <strong className="font-medium">Pago en destino:</strong> Filtrar
-                  por categoría y ubicación según necesidades.
+              </article>
+
+              <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
+                <Building2
+                  className="w-8 h-8 text-[var(--ds-primary)]"
+                  aria-hidden="true"
+                />
+                <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
+                  Hoteles
+                </h3>
+                <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                  Aviatur ofrece variedad de alojamientos para todos los gustos:
+                  hoteles baratos, céntricos, complejos de lujo y resorts todo
+                  incluido, ideales para vacaciones.
                 </p>
-              </div>
-            </article>
-          </div>
+              </article>
 
-          {/* Bottom 2 Centered Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-[820px] mx-auto">
-            <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
-              <LayoutGrid
-                className="w-8 h-8 text-[var(--ds-primary)]"
-                aria-hidden="true"
-              />
-              <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
-                Un millón de opciones
-              </h3>
-              <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-                Aviatur tiene un millón de alojamientos en 85,000 destinos, con
-                pago en el hotel y mismas tarifas que Booking. Las reservas son
-                confiables y garantizan un viaje inolvidable.
-              </p>
-            </article>
+              <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
+                <CircleDollarSign
+                  className="w-8 h-8 text-[var(--ds-primary)]"
+                  aria-hidden="true"
+                />
+                <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
+                  Reservar habitación
+                </h3>
+                <div className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5] space-y-1">
+                  <p>
+                    <strong className="font-medium">Pago en línea:</strong> Escribir
+                    el nombre del hotel y ajustar el precio.
+                  </p>
+                  <p>
+                    <strong className="font-medium">Pago en destino:</strong> Filtrar
+                    por categoría y ubicación según necesidades.
+                  </p>
+                </div>
+              </article>
+            </div>
 
-            <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
-              <RefreshCw
-                className="w-8 h-8 text-[var(--ds-primary)]"
-                aria-hidden="true"
-              />
-              <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
-                Reserva flexible
-              </h3>
-              <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
-                Aviatur brinda opciones de reserva con cancelación flexible,
-                múltiples métodos de pago y confirmación inmediata para mayor
-                tranquilidad al viajar.
-              </p>
-            </article>
+            {/* Bottom 2 Centered Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-[820px] mx-auto">
+              <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
+                <LayoutGrid
+                  className="w-8 h-8 text-[var(--ds-primary)]"
+                  aria-hidden="true"
+                />
+                <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
+                  Un millón de opciones
+                </h3>
+                <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                  Aviatur tiene un millón de alojamientos en 85,000 destinos, con
+                  pago en el hotel y mismas tarifas que Booking. Las reservas son
+                  confiables y garantizan un viaje inolvidable.
+                </p>
+              </article>
+
+              <article className="bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[0_1px_7px_rgba(0,0,0,0.1)] px-4 py-6 flex flex-col items-center text-center gap-4">
+                <RefreshCw
+                  className="w-8 h-8 text-[var(--ds-primary)]"
+                  aria-hidden="true"
+                />
+                <h3 className="text-base font-bold text-[var(--ds-secondary)] leading-[1.5]">
+                  Reserva flexible
+                </h3>
+                <p className="text-sm sm:text-base text-[#2F2F2F] leading-[1.5]">
+                  Aviatur brinda opciones de reserva con cancelación flexible,
+                  múltiples métodos de pago y confirmación inmediata para mayor
+                  tranquilidad al viajar.
+                </p>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </ScrollReveal>
     </div>
   );
 };
