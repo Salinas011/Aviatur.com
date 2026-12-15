@@ -1185,7 +1185,11 @@ export const HotelRoomListView: React.FC = () => {
 
         {/* Section 3.5: Reseñas y puntuación */}
         <div id="hotel-section-resenas">
-          <HotelReviewsSection hotelName={hotel.name} stars={hotel.stars} />
+          <HotelReviewsSection
+            hotelName={hotel.name}
+            stars={hotel.stars}
+            provider={provider}
+          />
         </div>
 
         {/* Section 4: Condiciones de alojamiento & Información importante */}

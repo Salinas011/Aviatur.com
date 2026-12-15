@@ -1,14 +1,21 @@
-import React, { useState, useId, useRef } from 'react';
+import React, { useState, useId, useRef, useImperativeHandle } from 'react';
 import { ChevronDown, Eye, EyeOff, Info, X } from 'lucide-react';
+import { FundamentalsIcon } from './FundamentalsIcon';
 
 export type InputState = 'default' | 'complete' | 'warning' | 'error' | 'disabled';
+export type InputVariant = 'default' | 'search';
 
 interface BaseProps {
-  label: string;
+  label?: string;
   state?: InputState;
+  variant?: InputVariant;
+  isActive?: boolean;
   helperText?: string;
   leftIcon?: React.ReactNode;
   containerClassName?: string;
+  wrapperClassName?: string;
+  labelClassName?: string;
+  clearButtonClassName?: string;
 }
 
 interface TextInputProps
@@ -17,6 +24,7 @@ interface TextInputProps
   as?: 'input';
   clearable?: boolean;
   onClear?: () => void;
+  inputRef?: React.Ref<HTMLInputElement>;
 }
 
 interface SelectInputProps
@@ -41,55 +49,63 @@ const STATE_STYLES: Record<
   }
 > = {
   default: {
-    border: 'border-[#D9D9D9] bg-white',
-    label: 'text-[#5A5A5A]',
-    text: 'text-[#042A44] placeholder-[#B1B1B1]',
-    icon: 'text-[#5A5A5A]',
-    supporting: 'text-[#5A5A5A]',
+    border: 'border-[var(--ds-gray-300)] bg-[var(--ds-white)]',
+    label: 'text-[var(--ds-gray-800)]',
+    text: 'text-[var(--ds-secondary)] placeholder-[var(--ds-gray-500)]',
+    icon: 'text-[var(--ds-gray-800)]',
+    supporting: 'text-[var(--ds-gray-800)]',
   },
   complete: {
-    border: 'border-[#042A44] bg-white',
-    label: 'text-[#042A44]',
-    text: 'text-[#042A44] placeholder-[#B1B1B1]',
-    icon: 'text-[#042A44]',
-    supporting: 'text-[#042A44]',
+    border: 'border-[var(--ds-secondary)] bg-[var(--ds-white)]',
+    label: 'text-[var(--ds-secondary)]',
+    text: 'text-[var(--ds-secondary)] placeholder-[var(--ds-gray-500)]',
+    icon: 'text-[var(--ds-secondary)]',
+    supporting: 'text-[var(--ds-secondary)]',
   },
   warning: {
-    border: 'border-[#005CB9] bg-white',
-    label: 'text-[#005CB9]',
-    text: 'text-[#005CB9] placeholder-[#005CB9]/60',
-    icon: 'text-[#005CB9]',
-    supporting: 'text-[#005CB9]',
+    border: 'border-[var(--ds-primary)] bg-[var(--ds-white)]',
+    label: 'text-[var(--ds-primary)]',
+    text: 'text-[var(--ds-primary)] placeholder-[var(--ds-primary)]/60',
+    icon: 'text-[var(--ds-primary)]',
+    supporting: 'text-[var(--ds-primary)]',
   },
   error: {
-    border: 'border-[#AC1D1D] bg-white',
-    label: 'text-[#AC1D1D]',
-    text: 'text-[#AC1D1D] placeholder-[#AC1D1D]/60',
-    icon: 'text-[#AC1D1D]',
-    supporting: 'text-[#AC1D1D]',
+    border: 'border-[var(--ds-destructive)] bg-[var(--ds-white)]',
+    label: 'text-[var(--ds-destructive)]',
+    text: 'text-[var(--ds-destructive)] placeholder-[var(--ds-destructive)]/60',
+    icon: 'text-[var(--ds-destructive)]',
+    supporting: 'text-[var(--ds-destructive)]',
   },
   disabled: {
-    border: 'border-[#D9D9D9] bg-white cursor-not-allowed',
-    label: 'text-[#B1B1B1]',
-    text: 'text-[#B1B1B1] placeholder-[#B1B1B1] cursor-not-allowed',
-    icon: 'text-[#B1B1B1]',
-    supporting: 'text-[#5A5A5A]',
+    border: 'border-[var(--ds-gray-300)] bg-[var(--ds-white)] cursor-not-allowed',
+    label: 'text-[var(--ds-gray-500)]',
+    text: 'text-[var(--ds-gray-500)] placeholder-[var(--ds-gray-500)] cursor-not-allowed',
+    icon: 'text-[var(--ds-gray-500)]',
+    supporting: 'text-[var(--ds-gray-800)]',
   },
 };
 
 export const InputField: React.FC<InputFieldProps> = ({
   label,
   state = 'default',
+  variant = 'default',
+  isActive = false,
   helperText,
   leftIcon,
   containerClassName = '',
+  wrapperClassName = '',
+  labelClassName = '',
+  clearButtonClassName,
   className = '',
   ...props
 }) => {
   const generatedId = useId();
   const inputId = props.id || generatedId;
   const helperId = helperText ? `${inputId}-helper` : undefined;
-  const inputRef = useRef<HTMLInputElement>(null);
+  const internalInputRef = useRef<HTMLInputElement>(null);
+  const externalRef = props.as !== 'select' ? props.inputRef : undefined;
+  useImperativeHandle(externalRef, () => internalInputRef.current as HTMLInputElement);
+
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -111,17 +127,117 @@ export const InputField: React.FC<InputFieldProps> = ({
     props.as !== 'select' &&
     (props as React.InputHTMLAttributes<HTMLInputElement>).type === 'password';
 
+  if (variant === 'search' && props.as !== 'select') {
+    const {
+      as: _as,
+      clearable = true,
+      onClear,
+      onFocus: inputOnFocus,
+      onBlur: inputOnBlur,
+      disabled: inputDisabled,
+      type: inputType,
+      inputRef: _inputRef,
+      ...inputRest
+    } = props;
+
+    const showClearButton =
+      clearable &&
+      !isPasswordInput &&
+      !isDisabled &&
+      !inputDisabled &&
+      !inputRest.readOnly &&
+      hasValue;
+
+    const handleClear = (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      if (onClear) {
+        onClear();
+      } else if (internalInputRef.current) {
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          'value'
+        )?.set;
+        setter?.call(internalInputRef.current, '');
+        internalInputRef.current.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      internalInputRef.current?.focus();
+    };
+
+    const resolvedLabelColor =
+      resolvedState === 'error'
+        ? 'text-[var(--ds-destructive)]'
+        : isActive || isFocused || hasValue
+          ? 'text-[var(--ds-secondary)]'
+          : 'text-[var(--ds-gray-800)]';
+
+    return (
+      <div className={`flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 w-full min-w-0 ${containerClassName}`}>
+        {leftIcon && (
+          <span className="shrink-0 transition-colors" aria-hidden="true">
+            {leftIcon}
+          </span>
+        )}
+        <div className={`flex-1 min-w-0 ${wrapperClassName}`}>
+          {label && (
+            <label
+              htmlFor={inputId}
+              className={`block text-[12px] font-medium leading-[1.3] truncate cursor-text transition-colors ${resolvedLabelColor} ${labelClassName}`}
+            >
+              {label}
+            </label>
+          )}
+          <input
+            ref={internalInputRef}
+            id={inputId}
+            autoComplete={inputRest.autoComplete ?? 'off'}
+            aria-invalid={resolvedState === 'error'}
+            aria-describedby={helperId}
+            disabled={isDisabled || inputDisabled}
+            className={`w-full text-base tablet:text-sm font-normal leading-snug bg-transparent focus:outline-hidden truncate text-[var(--ds-secondary)] placeholder-[var(--ds-gray-500)] ${className}`}
+            {...inputRest}
+            type={inputType}
+            onFocus={(e) => {
+              setIsFocused(true);
+              inputOnFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setIsFocused(false);
+              inputOnBlur?.(e);
+            }}
+          />
+        </div>
+        {showClearButton && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label={`Limpiar ${(label || 'búsqueda').toLowerCase()}`}
+            className={
+              clearButtonClassName ??
+              'w-10 h-10 rounded-full flex items-center justify-center text-[var(--ds-gray-700)] hover:bg-[var(--ds-surface)] hover:text-[var(--ds-secondary)] transition-colors cursor-pointer shrink-0'
+            }
+          >
+            <FundamentalsIcon name="close" className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={`flex flex-col gap-1 ${containerClassName}`}>
       <div
-        className={`relative border rounded-lg px-3.5 pt-6 pb-2 min-h-[3.75rem] flex items-center transition-colors ${styles.border}`}
+        className={`relative border rounded-lg px-3.5 flex items-center transition-colors ${
+          label ? 'pt-6 pb-2 min-h-[3.75rem]' : 'py-2 min-h-[2.75rem]'
+        } ${styles.border} ${wrapperClassName}`}
       >
-        <label
-          htmlFor={inputId}
-          className={`absolute top-1.5 left-3.5 right-3.5 text-xs font-medium leading-none truncate whitespace-nowrap pointer-events-none transition-colors ${styles.label}`}
-        >
-          {label}
-        </label>
+        {label && (
+          <label
+            htmlFor={inputId}
+            className={`absolute top-1.5 left-3.5 right-3.5 text-xs font-medium leading-none truncate whitespace-nowrap pointer-events-none transition-colors ${styles.label} ${labelClassName}`}
+          >
+            {label}
+          </label>
+        )}
 
         <div className="flex items-center gap-2 w-full">
           {leftIcon && (
@@ -179,6 +295,7 @@ export const InputField: React.FC<InputFieldProps> = ({
                 onBlur: inputOnBlur,
                 disabled: inputDisabled,
                 type: inputType,
+                inputRef: _inputRef,
                 ...inputRest
               } = props;
 
@@ -194,21 +311,21 @@ export const InputField: React.FC<InputFieldProps> = ({
               const handleClear = () => {
                 if (onClear) {
                   onClear();
-                } else if (inputRef.current) {
+                } else if (internalInputRef.current) {
                   const setter = Object.getOwnPropertyDescriptor(
                     window.HTMLInputElement.prototype,
                     'value'
                   )?.set;
-                  setter?.call(inputRef.current, '');
-                  inputRef.current.dispatchEvent(new Event('input', { bubbles: true }));
+                  setter?.call(internalInputRef.current, '');
+                  internalInputRef.current.dispatchEvent(new Event('input', { bubbles: true }));
                 }
-                inputRef.current?.focus();
+                internalInputRef.current?.focus();
               };
 
               return (
                 <>
                   <input
-                    ref={inputRef}
+                    ref={internalInputRef}
                     id={inputId}
                     aria-invalid={resolvedState === 'error'}
                     aria-describedby={helperId}
@@ -231,8 +348,8 @@ export const InputField: React.FC<InputFieldProps> = ({
                     <button
                       type="button"
                       onClick={handleClear}
-                      className={`absolute right-1 top-1/2 -translate-y-1/2 min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center transition-colors cursor-pointer rounded-lg hover:bg-gray-100/70 ${styles.icon}`}
-                      aria-label={`Limpiar ${label.replace(/^\*/, '')}`}
+                      className={`absolute right-1 top-1/2 -translate-y-1/2 min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center transition-colors cursor-pointer rounded-lg hover:bg-[var(--ds-surface)] ${styles.icon}`}
+                      aria-label={`Limpiar ${(label || 'campo').replace(/^\*/, '')}`}
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>

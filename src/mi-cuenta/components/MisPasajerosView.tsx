@@ -361,16 +361,17 @@ export const MisPasajerosView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex flex-col tablet:flex-row tablet:items-center gap-3 pt-2">
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={handleCancelForm}
+            className="w-full tablet:w-auto"
           >
             Cancelar
           </Button>
-          <Button type="submit" variant="primary" size="sm">
+          <Button type="submit" variant="primary" size="sm" className="w-full tablet:w-auto">
             {editingId ? 'Guardar cambios' : 'Agregar pasajero'}
           </Button>
         </div>

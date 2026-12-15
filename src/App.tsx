@@ -9,6 +9,7 @@ import {
   ToastContainer,
 } from '@aviatur/index';
 import { ErrorBoundary } from '@shared/components/ErrorBoundary';
+import { initClarity, setClarityTag } from '@shared/utils/clarity';
 import {
   DashboardLayout,
   MiCuentaView,
@@ -31,7 +32,7 @@ import {
 } from '@products/hoteles';
 
 const MainContent: React.FC = () => {
-  const { currentRoute, activeVertical, navigateTo } = useApp();
+  const { currentRoute, activeVertical } = useApp();
   const [selectedHotelDest, setSelectedHotelDest] = useState<string | undefined>(undefined);
 
   if (currentRoute === 'dashboard/mi-cuenta') {
@@ -118,72 +119,80 @@ const MainContent: React.FC = () => {
     );
   }
 
-  if (activeVertical === 'Hoteles') {
-    return (
-      <div className="flex-1 flex flex-col">
-        {/* Hero Banner Hoteles (Figma 9:96719) */}
-        <section className="relative bg-[#1B2A38] py-10 sm:py-14 desk:py-[60px]">
+  // Home View (Transaccional Aviatur.com con buscador limpio en el Hero y productos en el Navbar)
+  const isHoteles = activeVertical === 'Hoteles';
+  const heroTitleByVertical: Record<string, string> = {
+    Vuelos: 'Reserve su próximo vuelo',
+    Hoteles: 'Hoteles y alojamientos',
+    Paquetes: 'Paquetes de vuelo y hotel',
+    Autos: 'Alquiler de vehículos',
+  };
+  const heroTitle = heroTitleByVertical[activeVertical] ?? heroTitleByVertical.Vuelos;
+
+  return (
+    <div className="flex-1 flex flex-col">
+      {/* Hero Banner (Mobile limpio sin foto; Tablet/Desk con la foto cortando a mitad del buscador flotante) */}
+      <section className="relative bg-[var(--ds-white)] pt-5 pb-4 tablet:pt-7 tablet:pb-4 desk:pt-8 desk:pb-5">
+        <div
+          aria-hidden="true"
+          className={`hidden tablet:block absolute inset-x-0 top-0 bottom-[7.5rem] desk:bottom-[6rem] overflow-hidden pointer-events-none transition-colors duration-500 ${isHoteles ? 'bg-[var(--ds-hero-hotel-bg)]' : 'bg-[var(--ds-secondary)]'
+            }`}
+        >
           <div
-            className="absolute inset-0 bg-cover bg-center pointer-events-none"
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${isHoteles ? 'opacity-0' : 'opacity-100'
+              }`}
+            style={{
+              backgroundImage: `url('/assets/home/hero-flights.jpg')`,
+            }}
+          />
+          <div
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ${isHoteles ? 'opacity-100' : 'opacity-0'
+              }`}
             style={{
               backgroundImage: `url('/assets/hoteles-home/hero-bg.png')`,
             }}
           />
           <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-black/50 pointer-events-none"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, var(--ds-hero-scrim-top), var(--ds-hero-scrim-mid), var(--ds-hero-scrim-bottom))',
+            }}
           />
+        </div>
 
-          <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl sm:text-[32px] font-bold text-white leading-[1.4] tracking-tight">
-              Hoteles
-            </h1>
-            <button
-              type="button"
-              onClick={() => navigateTo('hoteles/room-list')}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shadow"
-            >
-              Ver Room List: Hotel Las Islas
-            </button>
-          </div>
-
-          <HotelSearch selectedDestination={selectedHotelDest} />
-        </section>
-
-        <HotelHomeSections
-          onSelectDestination={(dest) => setSelectedHotelDest(dest)}
-        />
-
-        <Footer />
-      </div>
-    );
-  }
-
-  // Home View (Figma 670:99645)
-  return (
-    <div className="flex-1 flex flex-col">
-      {/* Hero Banner with dark slate sky/flight background + Left Vertical Title + Search Engine */}
-      <section className="relative bg-[#434F5B] pt-10 pb-12 sm:pt-12 sm:pb-16 overflow-hidden">
-        {/* Background Photo Overlay */}
-        <div
-          className="absolute inset-0 opacity-35 bg-cover bg-center pointer-events-none"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#3A4550]/60 to-[#2C3640]/70 pointer-events-none" />
-
-        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[clamp(1.625rem,3vw,2.125rem)] font-bold text-white tracking-tight">
-            {activeVertical}
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 tablet:px-8 mb-3.5 tablet:mb-4">
+          <h1
+            key={heroTitle}
+            className="text-2xl tablet:text-[28px] desk:text-[32px] font-bold text-[var(--ds-primary)] tablet:text-[var(--ds-white)] leading-tight tracking-tight max-w-[36ch] animate-fade-in"
+          >
+            {heroTitle}
           </h1>
         </div>
 
-        <FlightSearch />
+        {/* Buscador Unificado (productos movidos al Navbar) */}
+        <div className="w-full max-w-[1280px] mx-auto px-4 tablet:px-8 relative z-20">
+          <div
+            key={activeVertical}
+            className="bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] animate-fade-in"
+          >
+            {isHoteles ? (
+              <HotelSearch embedded selectedDestination={selectedHotelDest} />
+            ) : (
+              <FlightSearch embedded />
+            )}
+          </div>
+        </div>
       </section>
 
       {/* Home Content Sections */}
-      <HomeSections />
+      {isHoteles ? (
+        <HotelHomeSections
+          onSelectDestination={(dest) => setSelectedHotelDest(dest)}
+        />
+      ) : (
+        <HomeSections />
+      )}
 
       <Footer />
     </div>
@@ -201,18 +210,32 @@ export default function App() {
 }
 
 const AppShell: React.FC = () => {
-  const { currentRoute } = useApp();
+  const { currentRoute, activeVertical } = useApp();
   const isDashboardRoute = currentRoute.startsWith('dashboard/');
 
   useEffect(() => {
-    const bg = isDashboardRoute ? '#F4F6F8' : '#FFFFFF';
+    initClarity();
+  }, []);
+
+  useEffect(() => {
+    setClarityTag('route', currentRoute);
+    setClarityTag('vertical', activeVertical);
+    if (currentRoute === 'agencia') {
+      document.documentElement.dataset.brand = 'travesia';
+    } else {
+      delete document.documentElement.dataset.brand;
+    }
+  }, [currentRoute, activeVertical]);
+
+  useEffect(() => {
+    const bg = isDashboardRoute ? 'var(--ds-dashboard-bg)' : 'var(--ds-white)';
     document.documentElement.style.backgroundColor = bg;
     document.body.style.backgroundColor = bg;
   }, [isDashboardRoute]);
 
   return (
     <div
-      className={`min-h-dvh flex flex-col text-[#042A44] ${isDashboardRoute ? 'bg-[#F4F6F8]' : 'bg-white'
+      className={`min-h-dvh flex flex-col text-[var(--ds-secondary)] ${isDashboardRoute ? 'bg-[var(--ds-dashboard-bg)]' : 'bg-[var(--ds-white)]'
         }`}
     >
       {currentRoute !== 'resultados' &&

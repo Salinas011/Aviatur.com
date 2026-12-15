@@ -70,10 +70,17 @@ export interface FlightSearchQuery {
   departureDate: string;
   returnDate: string;
   passengersCount: number;
+  adults?: number;
+  children?: number;
+  infants?: number;
   cabinClass: string;
   stopsFilter?: string;
   baggageFilter?: string;
   airlineFilter?: string;
+  departureTimePref?: string;
+  returnTimePref?: string;
+  negotiatedFares?: boolean;
+  withoutTaxes?: boolean;
 }
 
 export interface FlightOffer {

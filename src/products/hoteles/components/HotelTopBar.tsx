@@ -52,9 +52,14 @@ export const HotelTopBar: React.FC<HotelTopBarProps> = ({
         <button
           type="button"
           onClick={() => navigateTo('home')}
-          className="text-base font-extrabold tracking-[0.22em] text-[var(--ds-primary)] cursor-pointer"
+          aria-label="Aviatur.com - Ir al inicio"
+          className="inline-flex items-center py-1 cursor-pointer"
         >
-          AVIATUR
+          <img
+            src="/assets/logos/aviatur-logo-primary.svg"
+            alt="Aviatur.com"
+            className="h-5 w-auto object-contain shrink-0"
+          />
         </button>
       </div>
 
@@ -64,9 +69,14 @@ export const HotelTopBar: React.FC<HotelTopBarProps> = ({
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="hidden desk:inline-block text-lg font-extrabold tracking-[0.22em] text-[var(--ds-primary)] cursor-pointer"
+            aria-label="Aviatur.com - Ir al inicio"
+            className="hidden desk:inline-flex items-center py-1 cursor-pointer"
           >
-            AVIATUR
+            <img
+              src="/assets/logos/aviatur-logo-primary.svg"
+              alt="Aviatur.com"
+              className="h-6 w-auto object-contain shrink-0"
+            />
           </button>
           <button
             type="button"
