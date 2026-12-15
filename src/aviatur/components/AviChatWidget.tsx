@@ -164,7 +164,7 @@ export const AviChatWidget: React.FC = () => {
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                     msg.sender === 'user'
                       ? 'bg-[var(--ds-primary)] text-[var(--ds-white)] rounded-br-xs'
                       : 'bg-[var(--ds-white)] text-[var(--ds-secondary)] border border-[var(--ds-gray-200)] rounded-bl-xs'
@@ -191,7 +191,7 @@ export const AviChatWidget: React.FC = () => {
                           cabinClass: 'Económica',
                         });
                       }}
-                      className="mt-2.5 w-full flex items-center justify-center gap-1.5 px-3 min-h-[2.25rem] rounded-xl bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-[var(--ds-white)] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="mt-2.5 w-full flex items-center justify-center gap-1.5 px-3 min-h-[2.25rem] rounded-xl bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-[var(--ds-white)] text-xs font-bold transition-colors cursor-pointer"
                     >
                       <FundamentalsIcon name="search" className="w-3.5 h-3.5 shrink-0" />
                       <span>{msg.action.label}</span>
@@ -237,7 +237,7 @@ export const AviChatWidget: React.FC = () => {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Escribe un mensaje..."
                 aria-label={`Escribe un mensaje para ${brand.assistantShortName}`}
-                className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-surface)] text-xs text-[var(--ds-secondary)] placeholder:text-[var(--ds-gray-700)] focus:outline-none focus:border-[var(--ds-primary)]"
+                className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-surface)] text-sm text-[var(--ds-secondary)] placeholder:text-[var(--ds-gray-700)] focus:outline-none focus:border-[var(--ds-primary)]"
               />
               <button
                 type="submit"

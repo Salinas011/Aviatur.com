@@ -1050,7 +1050,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
         {validationError && (
           <div
             role="alert"
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--ds-destructive-50)] border border-[var(--ds-destructive)]/25 text-xs font-medium text-[var(--ds-destructive)] animate-fade-in"
+            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--ds-destructive-50)] border border-[var(--ds-destructive)]/25 text-sm font-medium text-[var(--ds-destructive)] animate-fade-in"
           >
             <FundamentalsIcon name="error" className="w-4 h-4 shrink-0" />
             <span>{validationError}</span>
@@ -1088,7 +1088,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                     role="switch"
                     aria-checked={sw.checked}
                     onClick={sw.onToggle}
-                    className={`inline-flex items-center gap-2 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${sw.checked
+                    className={`inline-flex items-center gap-2 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${sw.checked
                       ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
                       : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
                       }`}
@@ -1181,7 +1181,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                           }
                           setOpenPopover(willOpen ? filterCtrl.key : null);
                         }}
-                        className={`w-full tablet:w-auto inline-flex items-center justify-start gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${isOpen || isFiltered
+                        className={`w-full tablet:w-auto inline-flex items-center justify-start gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${isOpen || isFiltered
                           ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
                           : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
                           }`}
@@ -1278,7 +1278,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                             });
                           }
                         }}
-                        className={`w-full tablet:w-auto inline-flex items-center justify-start gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${moreOptionsOpen || activeMoreCount > 0
+                        className={`w-full tablet:w-auto inline-flex items-center justify-start gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${moreOptionsOpen || activeMoreCount > 0
                           ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
                           : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
                           }`}
