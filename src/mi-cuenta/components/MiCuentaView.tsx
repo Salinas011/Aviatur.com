@@ -463,7 +463,7 @@ export const MiCuentaView: React.FC = () => {
             <div className="flex items-center justify-between gap-4 py-2.5 min-h-[44px]">
               <div>
                 <p className="text-sm font-medium text-[#042A44]">Correo electrónico</p>
-                <p className="text-xs text-[#64748B]">Recibir información y ofertas promocionales al correo.</p>
+                <p className="text-sm text-[#64748B]">Recibir información y ofertas promocionales al correo.</p>
               </div>
               <button
                 type="button"
@@ -486,7 +486,7 @@ export const MiCuentaView: React.FC = () => {
             <div className="flex items-center justify-between gap-4 py-2.5 min-h-[44px]">
               <div>
                 <p className="text-sm font-medium text-[#042A44]">Mensajes SMS</p>
-                <p className="text-xs text-[#64748B]">Recibir alertas y promociones por mensaje de texto.</p>
+                <p className="text-sm text-[#64748B]">Recibir alertas y promociones por mensaje de texto.</p>
               </div>
               <button
                 type="button"
@@ -786,7 +786,7 @@ export const MiCuentaView: React.FC = () => {
               <h2 className="text-base tablet:text-lg font-bold text-[#042A44] truncate">
                 {user.name} {user.lastName}
               </h2>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5A5A5A]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#5A5A5A]">
                 <span className="truncate">{user.email}</span>
                 <span className="text-gray-300" aria-hidden="true">|</span>
                 <span className="tabular-nums font-medium text-[#042A44]">
@@ -1020,7 +1020,7 @@ export const MiCuentaView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigateTo('dashboard/mis-tarjetas')}
-                  className="text-xs font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
+                  className="text-sm font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
                 >
                   Ver todas ({cards.length})
                 </button>
@@ -1073,7 +1073,7 @@ export const MiCuentaView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigateTo('dashboard/facturacion')}
-                  className="text-xs font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
+                  className="text-sm font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
                 >
                   Ver todos ({billingProfiles.length})
                 </button>
@@ -1122,7 +1122,7 @@ export const MiCuentaView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigateTo('dashboard/mis-pasajeros')}
-                  className="text-xs font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
+                  className="text-sm font-bold text-[#005CB9] hover:underline cursor-pointer shrink-0"
                 >
                   Ver todos ({passengers.length})
                 </button>

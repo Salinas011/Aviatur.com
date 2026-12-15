@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
+import { useScrollLock } from '@shared/utils/useScrollLock';
 
 export interface SearchLayerShellProps {
   open: boolean;
@@ -51,17 +52,7 @@ export const SearchLayerShell: React.FC<SearchLayerShellProps> = ({
     return () => window.clearTimeout(timer);
   }, [isClosing, isMobileViewport]);
 
-  useEffect(() => {
-    if (!open || !isMobileViewport || typeof document === 'undefined') return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, [open, isMobileViewport]);
+  useScrollLock(open && isMobileViewport);
 
   if (!shouldRender) return null;
 

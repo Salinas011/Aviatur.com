@@ -168,7 +168,7 @@ export const MisReservasView: React.FC = () => {
     <div className={isMobileModal ? 'space-y-4' : 'space-y-3'}>
       {/* Sección Estado */}
       <div className={isMobileModal ? 'space-y-2.5' : 'px-3.5 space-y-2'}>
-        <p className="text-xs font-semibold text-[#042A44]">Estado</p>
+        <p className="text-sm font-semibold text-[#042A44]">Estado</p>
         <div className={`flex flex-wrap ${isMobileModal ? 'gap-2' : 'gap-1.5'}`}>
           {DISPLAY_STATUS_OPTIONS.map((st) => {
             const active = selectedStatuses.includes(st);
@@ -178,13 +178,11 @@ export const MisReservasView: React.FC = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleStatus(st)}
-                className={`rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                  isMobileModal ? 'min-h-11 px-3.5 py-2' : 'px-2.5 py-1.5'
-                } ${
-                  active
+                className={`rounded-full text-sm tablet:text-xs font-medium border transition-colors cursor-pointer ${isMobileModal ? 'min-h-11 px-3.5 py-2' : 'px-2.5 py-1.5'
+                  } ${active
                     ? 'bg-[var(--ds-primary-50)] border-[#005CB9] text-[#005CB9] font-semibold'
                     : 'bg-white border-gray-200 text-[#042A44] hover:bg-[#F4F6F8]'
-                }`}
+                  }`}
               >
                 {st}
               </button>
@@ -197,7 +195,7 @@ export const MisReservasView: React.FC = () => {
 
       {/* Sección Producto */}
       <div className="space-y-1">
-        <p className={`text-xs font-semibold text-[#042A44] ${isMobileModal ? '' : 'px-3.5'}`}>
+        <p className={`text-sm font-semibold text-[#042A44] ${isMobileModal ? '' : 'px-3.5'}`}>
           Producto
         </p>
         <div className={`py-0.5 ${isMobileModal ? '' : 'max-h-56 overflow-y-auto'}`}>
@@ -210,11 +208,10 @@ export const MisReservasView: React.FC = () => {
                 type="button"
                 aria-pressed={checked}
                 onClick={() => toggleCategory(cat)}
-                className={`w-full flex items-center text-left text-sm hover:bg-[#F4F6F8] transition-colors cursor-pointer ${
-                  isMobileModal
+                className={`w-full flex items-center text-left text-sm hover:bg-[#F4F6F8] transition-colors cursor-pointer ${isMobileModal
                     ? 'min-h-11 px-2 py-2.5 gap-3 rounded-xl'
                     : 'px-3.5 py-2 gap-2.5'
-                }`}
+                  }`}
               >
                 <span
                   className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${checked
@@ -261,7 +258,7 @@ export const MisReservasView: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setTimeTab(tab.id)}
-                  className={`px-3.5 py-2 rounded-full text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${active
+                  className={`px-3.5 py-2 rounded-full text-sm tablet:text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${active
                     ? 'bg-[var(--ds-primary-50)] text-[var(--ds-primary)] font-semibold'
                     : 'text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] font-medium'
                     }`}
@@ -297,11 +294,10 @@ export const MisReservasView: React.FC = () => {
                 aria-expanded={isProductMenuOpen}
                 aria-label="Filtrar reservas por estado o producto"
                 onClick={() => setIsProductMenuOpen((prev) => !prev)}
-                className={`w-full tablet:w-auto h-11 px-3.5 bg-white border rounded-xl text-sm text-[#042A44] flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
-                  isProductMenuOpen || activeFiltersCount > 0
+                className={`w-full tablet:w-auto h-11 px-3.5 bg-white border rounded-xl text-sm text-[#042A44] flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${isProductMenuOpen || activeFiltersCount > 0
                     ? 'border-[#005CB9]'
                     : 'border-[#D1D5DB] hover:border-[#005CB9]/60'
-                }`}
+                  }`}
               >
                 <span className="inline-flex items-center gap-2 font-medium">
                   <SlidersHorizontal className="w-4 h-4 text-[#005CB9] shrink-0" aria-hidden="true" />
@@ -564,7 +560,7 @@ export const MisReservasView: React.FC = () => {
                             {cardData.headline}
                           </p>
 
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tablet:text-sm text-[#475569]">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-[#475569]">
                             {giftCardDates ? (
                               <>
                                 <span className="inline-flex items-center gap-1.5 tabular-nums">

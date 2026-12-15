@@ -179,7 +179,7 @@ export const MisPasajerosView: React.FC = () => {
           <button
             type="button"
             onClick={handleCancelForm}
-            className="flex items-center gap-1 text-xs font-semibold text-[#005CB9] hover:underline cursor-pointer"
+            className="flex items-center gap-1 text-sm font-semibold text-[#005CB9] hover:underline cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Volver</span>
@@ -515,7 +515,7 @@ export const MisPasajerosView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setOwnerPassenger(p.id)}
-                        className="text-xs font-semibold text-[#005CB9] hover:underline cursor-pointer shrink-0"
+                        className="text-sm font-semibold text-[#005CB9] hover:underline cursor-pointer shrink-0"
                       >
                         Marcar titular
                       </button>

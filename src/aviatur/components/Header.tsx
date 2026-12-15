@@ -230,7 +230,7 @@ export const Header: React.FC = () => {
   };
 
   const isDashboardRoute = currentRoute.startsWith('dashboard/');
-  const isHeaderVisible = headerVisible || userMenuOpen || moreMenuOpen || mobileMenuOpen || currencyModalOpen;
+  const isHeaderVisible = headerVisible || userMenuOpen || moreMenuOpen;
 
   const visibleDesktopLinks = orderedLinks.slice(0, visibleProductCount);
   const overflowDesktopLinks = orderedLinks.slice(visibleProductCount);

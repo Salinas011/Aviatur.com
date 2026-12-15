@@ -190,7 +190,7 @@ export const FacturacionView: React.FC = () => {
           <button
             type="button"
             onClick={handleCancelForm}
-            className="flex items-center gap-1 text-xs font-semibold text-[#005CB9] hover:underline cursor-pointer"
+            className="flex items-center gap-1 text-sm font-semibold text-[#005CB9] hover:underline cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Volver</span>

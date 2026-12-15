@@ -238,7 +238,6 @@ export const HomeSections: React.FC = () => {
     performHotelSearch,
     recentSearches,
     removeRecentSearch,
-    clearRecentSearches,
     navigateTo,
     showToast,
     currentRoute,
@@ -252,7 +251,6 @@ export const HomeSections: React.FC = () => {
 
   // FAQs accordion state
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [showAllFaqs, setShowAllFaqs] = useState(false);
 
   // Help floating popover & carousels
   const [helpOpen, setHelpOpen] = useState(false);
@@ -360,25 +358,16 @@ export const HomeSections: React.FC = () => {
         {recentSearches.length > 0 && (
           <section className="max-w-[1280px] mx-auto px-4 tablet:px-8" aria-labelledby="recent-searches-heading">
             <ScrollReveal>
-              <div className="mb-4 flex items-end justify-between gap-3">
-                <div>
-                  <h2
-                    id="recent-searches-heading"
-                    className={SECTION_HEADING_CLASS}
-                  >
-                    Continúe su búsqueda
-                  </h2>
-                  <p className={SECTION_SUBTITLE_CLASS}>
-                    Retome sus consultas recientes en un clic.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={clearRecentSearches}
-                  className="text-xs font-semibold text-[var(--ds-primary)] hover:underline px-2 py-1.5 min-h-[2.75rem] tablet:min-h-[2rem] cursor-pointer shrink-0"
+              <div className="mb-4">
+                <h2
+                  id="recent-searches-heading"
+                  className={SECTION_HEADING_CLASS}
                 >
-                  Limpiar historial
-                </button>
+                  Continúe su búsqueda
+                </h2>
+                <p className={SECTION_SUBTITLE_CLASS}>
+                  Retome sus consultas recientes en un clic.
+                </p>
               </div>
 
               <div
@@ -407,12 +396,12 @@ export const HomeSections: React.FC = () => {
                           trackClarityEvent('home_recent_search_click');
                           performSearch(item);
                         }}
-                        className="w-full flex items-center gap-3 p-2.5 pr-9 min-h-[5rem] rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] hover:-translate-y-0.5 hover:border-[var(--ds-primary)]/50 hover:shadow-[var(--ds-shadow-lg)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] text-left cursor-pointer"
+                        className="w-full h-full flex items-stretch gap-3 p-2.5 pr-9 min-h-[5.5rem] rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] hover:-translate-y-0.5 hover:border-[var(--ds-primary)]/50 hover:shadow-[var(--ds-shadow-lg)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] text-left cursor-pointer"
                       >
                         <img
                           src={getDestinationImage(item.destination)}
                           alt={`Destino ${destCity}`}
-                          className="w-20 h-full rounded-xl object-cover shrink-0 avia-skeleton group-hover:scale-[1.03] transition-transform duration-300"
+                          className="w-24 self-stretch rounded-xl object-cover shrink-0 avia-skeleton group-hover:scale-[1.03] transition-transform duration-300"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <span className="inline-block text-xs leading-[1.4] font-bold text-[var(--ds-primary)]">
@@ -421,11 +410,11 @@ export const HomeSections: React.FC = () => {
                           <p className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] truncate group-hover:text-[var(--ds-primary)] transition-colors">
                             {originCity} → {destCity}
                           </p>
-                          <p className="flex items-center gap-1.5 text-xs tablet:text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular truncate">
+                          <p className="flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular truncate">
                             <FundamentalsIcon name="calendar_month" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
                             <span>{dateLabel}</span>
                           </p>
-                          <p className="flex items-center gap-1.5 text-xs tablet:text-sm text-[var(--ds-gray-800)] avia-tabular truncate">
+                          <p className="flex items-center gap-1.5 text-sm text-[var(--ds-gray-800)] avia-tabular truncate">
                             <FundamentalsIcon name="person" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
                             <span>
                               {item.passengersCount} {item.passengersCount === 1 ? 'pasajero' : 'pasajeros'} · {item.cabinClass}
@@ -555,23 +544,6 @@ export const HomeSections: React.FC = () => {
                   onChange={handleFlightScopeChange}
                 />
               </div>
-
-              {HOME_FAQS.length > 4 && (
-                <div className="pt-2 text-center">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setShowAllFaqs((prev) => !prev)}
-                  >
-                    <span>{showAllFaqs ? 'Ver menos preguntas' : 'Ver todas las preguntas'}</span>
-                    <FundamentalsIcon
-                      name="keyboard_arrow_down"
-                      className={`w-4 h-4 transition-transform duration-200 ${showAllFaqs ? 'rotate-180' : ''}`}
-                    />
-                  </Button>
-                </div>
-              )}
             </div>
 
             <div aria-live="polite" className="sr-only">
@@ -639,7 +611,7 @@ export const HomeSections: React.FC = () => {
                               <FundamentalsIcon name="flight_takeoff" className="w-4 h-4 text-[var(--ds-gray-700)] shrink-0" />
                               <span>Saliendo desde {originCity}</span>
                             </p>
-                            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs tablet:text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular">
+                            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular">
                               <FundamentalsIcon name="schedule" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
                               <span>{deal.duration}</span>
                               <span
@@ -701,7 +673,7 @@ export const HomeSections: React.FC = () => {
                   <h2 className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] leading-snug">
                     Pague como prefiera, 100 % respaldado
                   </h2>
-                  <p className="text-xs tablet:text-sm text-[var(--ds-gray-800)] leading-[1.4]">
+                  <p className="text-sm text-[var(--ds-gray-800)] leading-[1.4]">
                     Débito PSE, crédito hasta en 36 cuotas y respaldo PlacetoPay.
                   </p>
                 </div>
@@ -741,23 +713,6 @@ export const HomeSections: React.FC = () => {
                     />
                   </span>
               </div>
-
-              {HOME_FAQS.length > 4 && (
-                <div className="pt-2 text-center">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setShowAllFaqs((prev) => !prev)}
-                  >
-                    <span>{showAllFaqs ? 'Ver menos preguntas' : 'Ver todas las preguntas'}</span>
-                    <FundamentalsIcon
-                      name="keyboard_arrow_down"
-                      className={`w-4 h-4 transition-transform duration-200 ${showAllFaqs ? 'rotate-180' : ''}`}
-                    />
-                  </Button>
-                </div>
-              )}
             </div>
           </ScrollReveal>
         </section>
@@ -998,7 +953,7 @@ export const HomeSections: React.FC = () => {
               </div>
 
               <div className="bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] divide-y divide-[var(--ds-gray-200)] overflow-hidden">
-                {(showAllFaqs ? HOME_FAQS : HOME_FAQS.slice(0, 4)).map((faq) => {
+                {HOME_FAQS.map((faq) => {
                   const isOpen = openFaqId === faq.id;
                   return (
                     <div key={faq.id}>
@@ -1033,23 +988,6 @@ export const HomeSections: React.FC = () => {
                   );
                 })}
               </div>
-
-              {HOME_FAQS.length > 4 && (
-                <div className="pt-2 text-center">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setShowAllFaqs((prev) => !prev)}
-                  >
-                    <span>{showAllFaqs ? 'Ver menos preguntas' : 'Ver todas las preguntas'}</span>
-                    <FundamentalsIcon
-                      name="keyboard_arrow_down"
-                      className={`w-4 h-4 transition-transform duration-200 ${showAllFaqs ? 'rotate-180' : ''}`}
-                    />
-                  </Button>
-                </div>
-              )}
             </div>
           </ScrollReveal>
         </section>
