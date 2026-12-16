@@ -415,7 +415,7 @@ export const TravelDateRangePicker: React.FC<TravelDateRangePickerProps> = ({
                   }}
                   onKeyDown={(e) => handleGridKeyDown(e, iso)}
                   onClick={() => handleSelectDay(iso)}
-                  className={`relative w-10 min-h-[2.75rem] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-1 ${
+                  className={`relative w-11 h-11 tablet:w-9 tablet:h-9 aspect-square shrink-0 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-1 ${
                     isDisabled
                       ? 'text-[var(--ds-gray-400)] cursor-not-allowed'
                       : isSelected

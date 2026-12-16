@@ -7,6 +7,7 @@ import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
 import { InputField } from '@shared/components/InputField';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { FlightLocationAutocomplete } from './FlightLocationAutocomplete';
 import { PassengersCabinSelector } from './PassengersCabinSelector';
 import {
@@ -146,6 +147,9 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
   );
   const [swapRotated, setSwapRotated] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationField, setValidationField] = useState<
+    null | 'origin' | 'destination' | 'dates' | 'passengers' | 'multiCity'
+  >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [openPopover, setOpenPopover] = useState<PopoverKey>(null);
@@ -257,44 +261,71 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
     trackClarityEvent('home_flight_swap_route');
   };
 
+  const clearValidation = React.useCallback(() => {
+    setValidationError(null);
+    setValidationField(null);
+  }, []);
+
+  const showFieldValidation = (
+    field: 'origin' | 'destination' | 'dates' | 'passengers' | 'multiCity',
+    message: string
+  ) => {
+    setValidationField(field);
+    setValidationError(message);
+    setOpenPopover(null);
+    trackClarityEvent('home_flight_search_validation_error');
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
     setValidationError(null);
+    setValidationField(null);
+
+    const todayIso = getLocalTodayISO();
 
     if (tripType === 'multiCity' && activeVertical !== 'Autos') {
       for (let i = 0; i < multiLegs.length; i += 1) {
         const leg = multiLegs[i];
         if (!leg.origin.trim()) {
-          setValidationError(`Por favor, indique la ciudad de salida del vuelo ${i + 1}.`);
-          setOpenPopover(`leg-${i}-origin`);
-          trackClarityEvent('home_flight_search_validation_error');
+          showFieldValidation('multiCity', `Por favor, indique la ciudad de salida del vuelo ${i + 1}.`);
+          return;
+        }
+        const legOriginMatches = searchFlightLocations(leg.origin);
+        if (legOriginMatches.destinations.length === 0 && legOriginMatches.airports.length === 0) {
+          showFieldValidation('multiCity', `Seleccione una ciudad o aeropuerto de salida válido para el vuelo ${i + 1}.`);
           return;
         }
         if (!leg.destination.trim()) {
-          setValidationError(`Por favor, indique el destino del vuelo ${i + 1}.`);
-          setOpenPopover(`leg-${i}-dest`);
-          trackClarityEvent('home_flight_search_validation_error');
+          showFieldValidation('multiCity', `Por favor, indique el destino del vuelo ${i + 1}.`);
+          return;
+        }
+        const legDestMatches = searchFlightLocations(leg.destination);
+        if (legDestMatches.destinations.length === 0 && legDestMatches.airports.length === 0) {
+          showFieldValidation('multiCity', `Seleccione un destino válido de la lista para el vuelo ${i + 1}.`);
           return;
         }
         if (normalizeSearchText(leg.origin) === normalizeSearchText(leg.destination)) {
-          setValidationError(`El origen y destino del vuelo ${i + 1} no pueden ser iguales.`);
-          setOpenPopover(`leg-${i}-dest`);
-          trackClarityEvent('home_flight_search_validation_error');
+          showFieldValidation('multiCity', `El origen y destino del vuelo ${i + 1} no pueden ser iguales.`);
           return;
         }
         if (!leg.date) {
-          setValidationError(`Por favor, seleccione la fecha del vuelo ${i + 1}.`);
-          setOpenPopover(`leg-${i}-date`);
-          trackClarityEvent('home_flight_search_validation_error');
+          showFieldValidation('multiCity', `Por favor, seleccione la fecha del vuelo ${i + 1}.`);
+          return;
+        }
+        if (leg.date < todayIso) {
+          showFieldValidation('multiCity', `La fecha del vuelo ${i + 1} no puede ser anterior a hoy.`);
           return;
         }
         if (i > 0 && multiLegs[i - 1].date && leg.date < multiLegs[i - 1].date) {
-          setValidationError(`La fecha del vuelo ${i + 1} no puede ser anterior al vuelo ${i}.`);
-          setOpenPopover(`leg-${i}-date`);
-          trackClarityEvent('home_flight_search_validation_error');
+          showFieldValidation('multiCity', `La fecha del vuelo ${i + 1} no puede ser anterior al vuelo ${i}.`);
           return;
         }
+      }
+
+      if (infants > adults) {
+        showFieldValidation('passengers', 'Debe viajar al menos un adulto por cada bebé en brazos.');
+        return;
       }
 
       setOpenPopover(null);
@@ -331,47 +362,54 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
     }
 
     if (!origin.trim()) {
-      setValidationError('Por favor, indique su ciudad o aeropuerto de salida.');
-      setOpenPopover('origin');
-      originInputRef.current?.focus();
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('origin', 'Por favor, indique su ciudad o aeropuerto de salida.');
+      return;
+    }
+
+    const originMatches = searchFlightLocations(origin);
+    if (originMatches.destinations.length === 0 && originMatches.airports.length === 0) {
+      showFieldValidation('origin', 'Seleccione una ciudad o aeropuerto de origen válido de la lista.');
       return;
     }
 
     if (!destination.trim()) {
-      setValidationError('Por favor, indique a dónde desea viajar antes de buscar.');
-      setOpenPopover('destination');
-      destInputRef.current?.focus();
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('destination', 'Por favor, indique a dónde desea viajar antes de buscar.');
+      return;
+    }
+
+    const destMatches = searchFlightLocations(destination);
+    if (destMatches.destinations.length === 0 && destMatches.airports.length === 0) {
+      showFieldValidation('destination', 'Seleccione una ciudad o aeropuerto de destino válido de la lista.');
       return;
     }
 
     if (normalizeSearchText(origin) === normalizeSearchText(destination)) {
-      setValidationError('El origen y el destino no pueden ser iguales. Por favor, elija una ruta diferente.');
-      setOpenPopover('destination');
-      destInputRef.current?.focus();
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('destination', 'Origen y destino no pueden ser iguales.');
       return;
     }
 
     if (!departureDate) {
-      setValidationError('Por favor, seleccione su fecha de ida.');
-      setOpenPopover('dates');
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('dates', 'Por favor, seleccione su fecha de ida.');
+      return;
+    }
+
+    if (departureDate < todayIso) {
+      showFieldValidation('dates', 'La fecha de ida no puede ser anterior a hoy.');
       return;
     }
 
     if (tripType === 'roundTrip' && !returnDate) {
-      setValidationError('Por favor, seleccione su fecha de regreso.');
-      setOpenPopover('dates');
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('dates', 'Por favor, seleccione su fecha de regreso.');
       return;
     }
 
     if (tripType === 'roundTrip' && returnDate && departureDate && returnDate < departureDate) {
-      setValidationError('La fecha de regreso no puede ser anterior a la fecha de ida.');
-      setOpenPopover('dates');
-      trackClarityEvent('home_flight_search_validation_error');
+      showFieldValidation('dates', 'La fecha de regreso no puede ser anterior a la fecha de ida.');
+      return;
+    }
+
+    if (infants > adults) {
+      showFieldValidation('passengers', 'Debe viajar al menos un adulto por cada bebé en brazos.');
       return;
     }
 
@@ -417,7 +455,10 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
   const destOpen = openPopover === 'destination';
   const datesOpen = openPopover === 'dates';
   const paxOpen = openPopover === 'passengers';
-  const destHasError = Boolean(validationError && !destination.trim());
+  const originHasError = Boolean(validationField === 'origin' && validationError);
+  const destHasError = Boolean(validationField === 'destination' && validationError);
+  const datesHasError = Boolean(validationField === 'dates' && validationError);
+  const paxHasError = Boolean(validationField === 'passengers' && validationError);
   // En Mobile (<= 720px), divulgación progresiva estilo Avianca:
   // inicia solo con Origen + Destino + CTA, y despliega Fechas/Pasajeros/Filtros al elegir destino o Multidestino.
   const handleUpdateMultiLeg = (idx: number, patch: Partial<MultiCityLeg>) => {
@@ -510,11 +551,14 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
   const passengersField = (
     <div
       data-popover-owner="passengers"
-      className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-[var(--ds-radius-8)] border bg-[var(--ds-white)] flex items-center transition-colors ${paxOpen
-        ? 'border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-        : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+      className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-xl border transition-colors flex items-center ${paxHasError
+        ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
+        : paxOpen
+          ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+          : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
         }`}
     >
+      <ValidationTooltip message={paxHasError ? validationError : null} align="right" onDismiss={clearValidation} />
       <button
         type="button"
         aria-expanded={paxOpen}
@@ -659,6 +703,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   </button>
 
                   {passengersPopoverContent}
+                  <ValidationTooltip message={paxHasError ? validationError : null} align="left" onDismiss={clearValidation} />
                 </div>
               )}
 
@@ -674,24 +719,31 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
 
         {/* Row 2: En Multidestino renderiza tramos apilados; en Ida y vuelta / Solo ida mantiene la fila estándar */}
         {tripType === 'multiCity' && activeVertical !== 'Autos' ? (
-          <MultiCitySegments
-            legs={multiLegs}
-            openPopover={openPopover}
-            setOpenPopover={setOpenPopover}
-            locationQuery={locationQuery}
-            setLocationQuery={setLocationQuery}
-            highlightedOptionIdx={highlightedOptionIdx}
-            setHighlightedOptionIdx={setHighlightedOptionIdx}
-            isMobileViewport={isMobileViewport}
-            isSubmitting={isSubmitting}
-            ctaLabel={ctaLabel}
-            minBaseDate={getLocalTodayISO()}
-            formatShortDate={formatShortDate}
-            onUpdateLeg={handleUpdateMultiLeg}
-            onSwapLeg={handleSwapMultiLeg}
-            onAddLeg={handleAddMultiLeg}
-            onRemoveLeg={handleRemoveMultiLeg}
-          />
+          <div className="relative">
+            <MultiCitySegments
+              legs={multiLegs}
+              openPopover={openPopover}
+              setOpenPopover={setOpenPopover}
+              locationQuery={locationQuery}
+              setLocationQuery={setLocationQuery}
+              highlightedOptionIdx={highlightedOptionIdx}
+              setHighlightedOptionIdx={setHighlightedOptionIdx}
+              isMobileViewport={isMobileViewport}
+              isSubmitting={isSubmitting}
+              ctaLabel={ctaLabel}
+              minBaseDate={getLocalTodayISO()}
+              formatShortDate={formatShortDate}
+              onUpdateLeg={handleUpdateMultiLeg}
+              onSwapLeg={handleSwapMultiLeg}
+              onAddLeg={handleAddMultiLeg}
+              onRemoveLeg={handleRemoveMultiLeg}
+            />
+            <ValidationTooltip
+              message={validationField === 'multiCity' ? validationError : null}
+              align="left"
+              onDismiss={clearValidation}
+            />
+          </div>
         ) : (
           <div key="single-route-row" className="avia-flight-form-row relative z-20 animate-panel-switch">
             {/* Origin + Swap + Destination */}
@@ -709,11 +761,14 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                     originInputRef.current?.focus();
                   }
                 }}
-                className={`group relative rounded-[var(--ds-radius-8)] border bg-[var(--ds-white)] px-3 pr-14 tablet:pl-2.5 tablet:pr-5 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${originOpen
-                  ? 'z-30 border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                  : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                className={`group relative rounded-xl border px-3 pr-14 tablet:pl-2.5 tablet:pr-5 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${originHasError
+                  ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
+                  : originOpen
+                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
+                <ValidationTooltip message={originHasError ? validationError : null} align="left" onDismiss={clearValidation} />
                 <InputField
                   variant="search"
                   inputRef={originInputRef}
@@ -823,13 +878,14 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   setOpenPopover('destination');
                   destInputRef.current?.focus();
                 }}
-                className={`group relative rounded-[var(--ds-radius-8)] border bg-[var(--ds-white)] px-3 pr-14 tablet:px-2.5 desk:px-2 wide:px-2.5 tablet:pl-5 desk:pl-4 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${destHasError
-                  ? 'z-20 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
+                className={`group relative rounded-xl border px-3 pr-14 tablet:px-2.5 desk:px-2 wide:px-2.5 tablet:pl-5 desk:pl-4 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${destHasError
+                  ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : destOpen
-                    ? 'z-30 border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                    : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
+                <ValidationTooltip message={destHasError ? validationError : null} onDismiss={clearValidation} />
                 <InputField
                   variant="search"
                   inputRef={destInputRef}
@@ -926,11 +982,14 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 {/* Dates */}
                 <div
                   data-popover-owner="dates"
-                  className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-[var(--ds-radius-8)] border bg-[var(--ds-white)] px-2.5 desk:px-2 wide:px-2.5 py-1.5 flex flex-col justify-center transition-colors ${datesOpen
-                    ? 'border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                    : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                  className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-xl border px-2.5 desk:px-2 wide:px-2.5 py-1.5 flex flex-col justify-center transition-colors ${datesHasError
+                    ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
+                    : datesOpen
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
+                  <ValidationTooltip message={datesHasError ? validationError : null} onDismiss={clearValidation} />
                   <button
                     type="button"
                     onClick={() => setOpenPopover(datesOpen ? null : 'dates')}
@@ -948,7 +1007,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                       aria-haspopup="dialog"
                       aria-label={`Fecha de ida: ${formatShortDate(departureDate)}`}
                       onClick={() => setOpenPopover(datesOpen ? null : 'dates')}
-                      className="flex-1 min-w-0 flex items-center gap-1 min-h-[2rem] tablet:min-h-[1.625rem] text-sm font-normal text-[var(--ds-secondary)] truncate cursor-pointer hover:text-[var(--ds-primary)] avia-tabular text-left"
+                      className="flex-1 min-w-0 flex items-center gap-1 min-h-[2rem] tablet:min-h-[1.625rem] text-sm font-semibold text-[var(--ds-secondary)] truncate cursor-pointer avia-tabular text-left"
                     >
                       <FundamentalsIcon
                         name="calendar_month"
@@ -977,9 +1036,9 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                         }
                         setOpenPopover('dates');
                       }}
-                      className={`flex-1 min-w-0 flex items-center gap-1 min-h-[2rem] tablet:min-h-[1.625rem] text-sm font-normal truncate avia-tabular text-left cursor-pointer transition-all duration-200 ${tripType === 'oneWay'
-                        ? 'text-[var(--ds-gray-700)] opacity-80 hover:opacity-100 hover:text-[var(--ds-primary)]'
-                        : 'text-[var(--ds-secondary)] opacity-100 hover:text-[var(--ds-primary)]'
+                      className={`flex-1 min-w-0 flex items-center gap-1 min-h-[2rem] tablet:min-h-[1.625rem] text-sm truncate avia-tabular text-left cursor-pointer transition-all duration-200 ${tripType === 'oneWay'
+                        ? 'font-medium text-[var(--ds-gray-700)] opacity-80 hover:opacity-100'
+                        : 'font-semibold text-[var(--ds-secondary)] opacity-100'
                         }`}
                     >
                       <FundamentalsIcon
@@ -1063,17 +1122,6 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 <span>{isSubmitting ? 'Buscando...' : ctaLabel}</span>
               </Button>
             </div>
-          </div>
-        )}
-
-        {/* Validation Feedback */}
-        {validationError && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--ds-destructive-50)] border border-[var(--ds-destructive)]/25 text-sm font-medium text-[var(--ds-destructive)] animate-fade-in"
-          >
-            <FundamentalsIcon name="error" className="w-4 h-4 shrink-0" />
-            <span>{validationError}</span>
           </div>
         )}
 

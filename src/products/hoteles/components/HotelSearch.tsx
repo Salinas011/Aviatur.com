@@ -6,6 +6,7 @@ import { InputField } from '@shared/components/InputField';
 import { CountryFlag, type FlagCode } from '@shared/components/CountryFlag';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { useScrollLock } from '@shared/utils/useScrollLock';
 import { trackClarityEvent } from '@shared/utils/clarity';
 import {
@@ -13,7 +14,32 @@ import {
   Users,
   Baby,
   Info,
+  Star,
 } from 'lucide-react';
+
+const PAYMENT_MODE_OPTIONS = [
+  { value: 'online', label: 'Pago en línea' },
+  { value: 'destination', label: 'Pago en destino' },
+] as const;
+
+const STAR_FILTER_OPTIONS = [
+  { value: 'Categoría', label: 'Todas las categorías' },
+  { value: '5', label: '5 estrellas' },
+  { value: '4+', label: '4+ estrellas' },
+  { value: '3+', label: '3+ estrellas' },
+] as const;
+
+const SelectionIndicator: React.FC<{ selected: boolean }> = ({ selected }) => (
+  <span
+    aria-hidden="true"
+    className={`w-4 h-4 shrink-0 flex items-center justify-center border rounded-full transition-colors ${selected
+      ? 'bg-[var(--ds-primary)] border-[var(--ds-primary)] text-[var(--ds-white)]'
+      : 'bg-[var(--ds-white)] border-[var(--ds-gray-400)]'
+      }`}
+  >
+    {selected && <FundamentalsIcon name="check" className="w-2.5 h-2.5" />}
+  </span>
+);
 
 interface HotelDestinationOption {
   id: string;
@@ -147,9 +173,22 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
     () => sessionHotelSearch?.paymentMode ?? 'online'
   );
   const [showCurrencyTooltip, setShowCurrencyTooltip] = useState(false);
+  const [breakfastIncluded, setBreakfastIncluded] = useState(
+    () => sessionHotelSearch?.breakfastIncluded ?? false
+  );
+  const [freeCancellation, setFreeCancellation] = useState(
+    () => sessionHotelSearch?.freeCancellation ?? false
+  );
+  const [starsFilter, setStarsFilter] = useState(
+    () => sessionHotelSearch?.starsFilter ?? 'Categoría'
+  );
 
   const [destination, setDestination] = useState(() => sessionHotelSearch?.destination ?? '');
-  const [destinationError, setDestinationError] = useState<string | null>(null);
+  const [destinationError, setDestinationError] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationField, setValidationField] = useState<
+    null | 'destination' | 'dates' | 'guests'
+  >(null);
 
   const [checkIn, setCheckIn] = useState(() => {
     if (sessionHotelSearch?.checkIn) return sessionHotelSearch.checkIn;
@@ -183,7 +222,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
   const [guestsError, setGuestsError] = useState<string | null>(null);
 
   const [openPopover, setOpenPopover] = useState<
-    null | 'destination' | 'dates' | 'guests'
+    null | 'paymentMode' | 'destination' | 'dates' | 'guests' | 'stars'
   >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -218,7 +257,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
   useEffect(() => {
     if (selectedDestination) {
       setDestination(selectedDestination);
-      setDestinationError(null);
+      setDestinationError(false);
+      setValidationError(null);
     }
   }, [selectedDestination]);
 
@@ -361,27 +401,77 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
     trackClarityEvent('home_hotel_guests_apply');
   };
 
+  const clearValidation = React.useCallback(() => {
+    setDestinationError(false);
+    setValidationError(null);
+    setValidationField(null);
+  }, []);
+
+  const showFieldValidation = (
+    field: 'destination' | 'dates' | 'guests',
+    message: string
+  ) => {
+    setValidationField(field);
+    setValidationError(message);
+    setDestinationError(field === 'destination');
+    setOpenPopover(null);
+    trackClarityEvent('home_hotel_search_validation_error');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
-    if (!destination.trim()) {
-      setDestinationError('Por favor, ingrese una ciudad, hotel o zona de interés.');
-      setOpenPopover('destination');
-      destInputRef.current?.focus();
-      trackClarityEvent('home_hotel_search_validation_error');
+    setDestinationError(false);
+    setValidationError(null);
+    setValidationField(null);
+
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    const qDest = destination.trim().toLowerCase();
+    if (!qDest) {
+      showFieldValidation('destination', 'Por favor, ingrese una ciudad, hotel o zona de interés.');
       return;
     }
-    if (!checkIn || !checkOut || checkOut < checkIn) {
-      setOpenPopover('dates');
-      showToast(
-        'Complete sus fechas',
-        'Por favor, seleccione su fecha de entrada y salida en el calendario.',
-        'info'
+
+    const matchesKnownDestination = HOTEL_DESTINATIONS.some((item) => {
+      const lbl = item.label.toLowerCase();
+      const city = item.city.toLowerCase();
+      const sub = item.subtitle.toLowerCase();
+      return (
+        lbl.includes(qDest) ||
+        city.includes(qDest) ||
+        sub.includes(qDest) ||
+        qDest.includes(lbl) ||
+        qDest.includes(city)
       );
-      trackClarityEvent('home_hotel_search_validation_error');
+    });
+    if (!matchesKnownDestination) {
+      showFieldValidation('destination', 'Seleccione una ciudad o alojamiento válido de la lista.');
       return;
     }
-    setDestinationError(null);
+
+    if (!checkIn || !checkOut) {
+      showFieldValidation('dates', 'Por favor, seleccione su fecha de entrada y salida.');
+      return;
+    }
+
+    if (checkIn < todayIso) {
+      showFieldValidation('dates', 'La fecha de entrada no puede ser anterior a hoy.');
+      return;
+    }
+
+    if (checkOut <= checkIn) {
+      showFieldValidation('dates', 'La estadía mínima es de 1 noche.');
+      return;
+    }
+
+    const hasMissingChildAge = rooms.some((r) => r.childrenAges.some((age) => age === null));
+    if (hasMissingChildAge) {
+      showFieldValidation('guests', 'Complete la edad de todos los menores antes de buscar.');
+      return;
+    }
+
     setOpenPopover(null);
     setIsSubmitting(true);
     trackClarityEvent('home_hotel_search_submit');
@@ -413,6 +503,9 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
         children: totalChildren,
         rooms: rooms.length,
         paymentMode,
+        breakfastIncluded,
+        freeCancellation,
+        starsFilter,
       });
     }, 180);
   };
@@ -432,78 +525,71 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
         noValidate
         className={
           embedded
-            ? 'p-4 desk:px-5 desk:py-4 space-y-3'
-            : 'bg-[var(--ds-white)] rounded-[var(--ds-radius-16)] shadow-[var(--ds-shadow-lg)] border border-[var(--ds-gray-200)] p-4 desk:px-5 desk:py-4 space-y-3'
+            ? 'p-4 desk:p-4 wide:px-5 wide:py-4 space-y-3 tablet:space-y-2.5'
+            : 'bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-4 desk:p-4 wide:px-5 wide:py-4 space-y-3 tablet:space-y-2.5'
         }
       >
-        {/* Top Row: Payment Mode Radios + Currency Tooltip */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap items-center gap-4"
-            role="radiogroup"
-            aria-label="Modalidad de pago"
-          >
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="hotelPaymentMode"
-                value="online"
-                checked={paymentMode === 'online'}
-                onChange={() => {
-                  setPaymentMode('online');
-                  setShowCurrencyTooltip(false);
-                }}
-                className="sr-only"
+        {/* Row 1: Compact Pill Dropdown (alineado 1:1 con FlightSearch) + Currency Notice */}
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <div data-popover-owner="paymentMode" className="relative">
+            <button
+              type="button"
+              aria-expanded={openPopover === 'paymentMode'}
+              aria-haspopup="listbox"
+              aria-label={`Modalidad de pago: ${PAYMENT_MODE_OPTIONS.find((opt) => opt.value === paymentMode)?.label ?? 'Pago en línea'}`}
+              onClick={() =>
+                setOpenPopover(openPopover === 'paymentMode' ? null : 'paymentMode')
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 min-h-[2.75rem] tablet:min-h-[2.25rem] text-sm font-medium border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${openPopover === 'paymentMode'
+                ? 'bg-[var(--ds-primary-25)] border-[var(--ds-primary)] text-[var(--ds-primary)]'
+                : 'bg-[var(--ds-surface)] border-transparent text-[var(--ds-secondary)] hover:bg-[var(--ds-gray-100)]'
+                }`}
+            >
+              <FundamentalsIcon
+                name={paymentMode === 'online' ? 'credit_card' : 'storefront'}
+                className="w-4 h-4 shrink-0"
               />
-              <span
-                aria-hidden="true"
-                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${paymentMode === 'online'
-                  ? 'border-[var(--ds-primary)]'
-                  : 'border-[var(--ds-gray-600)]'
-                  }`}
-              >
-                {paymentMode === 'online' && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--ds-primary)]" />
-                )}
+              <span>
+                {PAYMENT_MODE_OPTIONS.find((opt) => opt.value === paymentMode)?.label ?? 'Pago en línea'}
               </span>
-              <span
-                className={`text-sm text-[var(--ds-secondary)] ${paymentMode === 'online' ? 'font-semibold' : 'font-normal'
-                  }`}
-              >
-                Pago en línea
-              </span>
-            </label>
+              <FundamentalsIcon
+                name="keyboard_arrow_down"
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${openPopover === 'paymentMode' ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="hotelPaymentMode"
-                value="destination"
-                checked={paymentMode === 'destination'}
-                onChange={() => {
-                  setPaymentMode('destination');
-                  setShowCurrencyTooltip(true);
-                }}
-                className="sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${paymentMode === 'destination'
-                  ? 'border-[var(--ds-primary)]'
-                  : 'border-[var(--ds-gray-600)]'
-                  }`}
+            {openPopover === 'paymentMode' && (
+              <div
+                role="listbox"
+                aria-label="Seleccionar modalidad de pago"
+                className="absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-[205px] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
               >
-                {paymentMode === 'destination' && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--ds-primary)]" />
-                )}
-              </span>
-              <span
-                className={`text-sm text-[var(--ds-secondary)] ${paymentMode === 'destination' ? 'font-semibold' : 'font-normal'
-                  }`}
-              >
-                Pago en destino
-              </span>
-            </label>
+                {PAYMENT_MODE_OPTIONS.map((opt) => {
+                  const active = paymentMode === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setPaymentMode(opt.value);
+                        setShowCurrencyTooltip(opt.value === 'destination');
+                        trackClarityEvent(`home_hotel_payment_${opt.value}`);
+                        setOpenPopover(null);
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.75rem] tablet:min-h-[2.375rem] rounded-lg text-sm transition-colors cursor-pointer ${active
+                        ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                        : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                        }`}
+                    >
+                      <span>{opt.label}</span>
+                      <SelectionIndicator selected={active} />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {(paymentMode === 'destination' || showCurrencyTooltip || currency !== 'COP') && (
@@ -526,11 +612,11 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                 setOpenPopover('destination');
                 destInputRef.current?.focus();
               }}
-              className={`min-h-[3.5rem] rounded-[var(--ds-radius-8)] border px-3 py-1.5 flex items-center gap-2 cursor-text transition-colors ${destinationError
+              className={`min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center gap-2 cursor-text transition-colors ${destinationError
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'destination'
-                  ? 'border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                  : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                  ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
                 }`}
             >
               <InputField
@@ -551,11 +637,14 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                 }}
                 onChange={(e) => {
                   setDestination(e.target.value);
-                  setDestinationError(null);
+                  setDestinationError(false);
+                  setValidationError(null);
                   setOpenPopover('destination');
                 }}
                 onClear={() => {
                   setDestination('');
+                  setDestinationError(false);
+                  setValidationError(null);
                   setOpenPopover('destination');
                 }}
                 clearButtonClassName="hidden desk:flex desk:w-7 desk:h-7 -mr-1 rounded-full text-[var(--ds-gray-700)] hover:bg-[var(--ds-surface)] hover:text-[var(--ds-secondary)] items-center justify-center cursor-pointer shrink-0 transition-colors"
@@ -571,17 +660,11 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   />
                 }
               />
+              <ValidationTooltip
+                message={validationField === 'destination' ? validationError : null}
+                onDismiss={clearValidation}
+              />
             </div>
-
-            {destinationError && (
-              <div
-                role="alert"
-                className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--ds-radius-8)] bg-[var(--ds-destructive-50)] text-[var(--ds-destructive)] text-xs font-medium"
-              >
-                <FundamentalsIcon name="error" className="w-4 h-4 shrink-0" />
-                <span>{destinationError}</span>
-              </div>
-            )}
 
             {/* Autocomplete Dropdown / Mobile Sheet */}
             <SearchLayerShell
@@ -600,7 +683,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   value={destination}
                   onChange={(e) => {
                     setDestination(e.target.value);
-                    setDestinationError(null);
+                    setDestinationError(false);
+                    setValidationError(null);
                   }}
                   onClear={() => setDestination('')}
                   placeholder="¿A dónde desea viajar?"
@@ -625,7 +709,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                               type="button"
                               onClick={() => {
                                 setDestination(`${item.label}, ${item.subtitle}`);
-                                setDestinationError(null);
+                                setDestinationError(false);
+                                setValidationError(null);
                                 setOpenPopover(null);
                               }}
                               className="w-full min-h-[2.75rem] flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-[var(--ds-surface)] transition-colors cursor-pointer"
@@ -663,7 +748,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                               type="button"
                               onClick={() => {
                                 setDestination(`${item.label}, ${item.subtitle}`);
-                                setDestinationError(null);
+                                setDestinationError(false);
+                                setValidationError(null);
                                 setOpenPopover(null);
                               }}
                               className="w-full min-h-[2.75rem] flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-[var(--ds-surface)] transition-colors cursor-pointer"
@@ -697,6 +783,10 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
             <div className="avia-mobile-disclosure-inner flex flex-col tablet:flex-row items-stretch gap-2.5 desk:w-[500px] wide:w-[540px] shrink-0">
               {/* Entrada y Salida */}
               <div data-popover-owner="dates" className="relative flex-1 min-w-0">
+                <ValidationTooltip
+                  message={validationField === 'dates' ? validationError : null}
+                  onDismiss={clearValidation}
+                />
                 <button
                   type="button"
                   onClick={() =>
@@ -704,16 +794,18 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   }
                   aria-expanded={openPopover === 'dates'}
                   aria-haspopup="dialog"
-                  className={`w-full min-h-[3.5rem] rounded-[var(--ds-radius-8)] border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${openPopover === 'dates'
-                    ? 'border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                    : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                  className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${validationField === 'dates' && validationError
+                    ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
+                    : openPopover === 'dates'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
                     }`}
                 >
                   <span className={`text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'dates' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     Entrada y salida
                   </span>
                   <div className="w-full flex items-center justify-between gap-2 min-h-[1.625rem]">
-                    <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       <FundamentalsIcon
                         name="calendar_month"
                         className="w-4 h-4 shrink-0 text-[var(--ds-secondary)] transition-colors"
@@ -724,7 +816,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                       aria-hidden="true"
                       className="h-4 w-px bg-[var(--ds-gray-200)] shrink-0"
                     />
-                    <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       <FundamentalsIcon
                         name="calendar_month"
                         className="w-4 h-4 shrink-0 text-[var(--ds-secondary)] transition-colors"
@@ -755,6 +847,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                     onChange={(nextIn, nextOut) => {
                       setCheckIn(nextIn);
                       setCheckOut(nextOut);
+                      setValidationError(null);
                     }}
                     onApply={() => {
                       trackClarityEvent('home_hotel_dates_apply');
@@ -766,14 +859,21 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
 
               {/* Huéspedes y habitaciones */}
               <div data-popover-owner="guests" className="relative flex-1 min-w-0">
+                <ValidationTooltip
+                  message={validationField === 'guests' ? validationError : null}
+                  align="right"
+                  onDismiss={clearValidation}
+                />
                 <button
                   type="button"
                   onClick={handleOpenGuests}
                   aria-expanded={openPopover === 'guests'}
                   aria-haspopup="dialog"
-                  className={`w-full min-h-[3.5rem] rounded-[var(--ds-radius-8)] border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${openPopover === 'guests'
-                    ? 'border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                    : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                  className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${validationField === 'guests' && validationError
+                    ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
+                    : openPopover === 'guests'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
                     }`}
                 >
                   <span
@@ -1013,6 +1113,124 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
               <FundamentalsIcon name="search" className="w-4 h-4" />
               <span>{isSubmitting ? 'Buscando...' : 'Buscar'}</span>
             </Button>
+          </div>
+        </div>
+
+        {/* Row 3: Filtros secundarios de hoteles (alineado 1:1 con FlightSearch) */}
+        <div className="avia-mobile-disclosure relative z-10" data-open={isMobileExpanded}>
+          <div className="avia-mobile-disclosure-inner flex flex-col gap-2.5">
+            <div className="col-span-full flex flex-col tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-center desk:justify-start gap-1.5 tablet:gap-2 pt-2.5 border-t border-[var(--ds-gray-200)]/80">
+              <div className="grid grid-cols-2 tablet:flex tablet:items-center gap-1.5 tablet:gap-2 w-full tablet:w-auto">
+                {[
+                  {
+                    key: 'breakfast',
+                    label: 'Desayuno incluido',
+                    checked: breakfastIncluded,
+                    onToggle: () => {
+                      setBreakfastIncluded((prev) => !prev);
+                      trackClarityEvent('home_hotel_filter_breakfast');
+                    },
+                  },
+                  {
+                    key: 'cancellation',
+                    label: 'Cancelación gratis',
+                    checked: freeCancellation,
+                    onToggle: () => {
+                      setFreeCancellation((prev) => !prev);
+                      trackClarityEvent('home_hotel_filter_cancellation');
+                    },
+                  },
+                ].map((sw) => (
+                  <button
+                    key={sw.key}
+                    type="button"
+                    role="switch"
+                    aria-checked={sw.checked}
+                    onClick={sw.onToggle}
+                    className={`inline-flex items-center gap-2 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${sw.checked
+                      ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
+                      : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`relative inline-flex w-8 h-[1.125rem] shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${sw.checked ? 'bg-[var(--ds-primary)]' : 'bg-[var(--ds-gray-300)]'
+                        }`}
+                    >
+                      <span
+                        className={`w-3.5 h-3.5 rounded-full bg-[var(--ds-white)] shadow-xs transition-transform duration-200 ${sw.checked ? 'translate-x-3.5' : 'translate-x-0'
+                          }`}
+                      />
+                    </span>
+                    <span className="truncate">{sw.label}</span>
+                  </button>
+                ))}
+
+                <span
+                  aria-hidden="true"
+                  className="hidden tablet:inline-block h-4 w-px bg-[var(--ds-gray-200)] mx-0.5"
+                />
+              </div>
+
+              <div data-popover-owner="stars" className="relative w-full tablet:w-auto">
+                <button
+                  type="button"
+                  aria-expanded={openPopover === 'stars'}
+                  aria-haspopup="listbox"
+                  aria-label="Filtrar por categoría de estrellas"
+                  onClick={() => {
+                    const willOpen = openPopover !== 'stars';
+                    if (willOpen) trackClarityEvent('home_hotel_filter_stars');
+                    setOpenPopover(willOpen ? 'stars' : null);
+                  }}
+                  className={`w-full tablet:w-auto inline-flex items-center justify-start gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${openPopover === 'stars' || starsFilter !== 'Categoría'
+                    ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
+                    : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
+                    }`}
+                >
+                  <Star className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {STAR_FILTER_OPTIONS.find((o) => o.value === starsFilter)?.label ?? 'Categoría'}
+                  </span>
+                  <FundamentalsIcon
+                    name="keyboard_arrow_down"
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${openPopover === 'stars' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                {openPopover === 'stars' && (
+                  <div
+                    role="listbox"
+                    aria-label="Seleccionar categoría de estrellas"
+                    className="absolute left-0 top-[calc(100%+0.375rem)] z-50 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
+                  >
+                    {STAR_FILTER_OPTIONS.map((opt) => {
+                      const active = starsFilter === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setStarsFilter(opt.value);
+                            trackClarityEvent('home_hotel_filter_stars');
+                            setOpenPopover(null);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.75rem] tablet:min-h-[2.375rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${active
+                            ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                            : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                            }`}
+                        >
+                          <span>{opt.label}</span>
+                          <SelectionIndicator selected={active} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </form>

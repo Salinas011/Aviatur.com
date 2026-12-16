@@ -108,10 +108,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     }
                     setOpenPopover(originKey);
                   }}
-                  className={`group relative rounded-t-[var(--ds-radius-8)] desk:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
+                  className={`group relative rounded-t-[var(--ds-radius-8)] desk:rounded-xl border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     originOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
-                      : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
+                      ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                      : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                   }`}
                 >
                   <InputField
@@ -216,10 +216,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     }
                     setOpenPopover(destKey);
                   }}
-                  className={`group relative rounded-none desk:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:px-2 wide:px-2.5 desk:pl-4 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
+                  className={`group relative rounded-none desk:rounded-xl border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:px-2 wide:px-2.5 desk:pl-4 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     destOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
-                      : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
+                      ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                      : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                   }`}
                 >
                   <InputField
@@ -305,10 +305,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
               {/* Fecha de salida del tramo */}
               <div
                 data-popover-owner={dateKey}
-                className={`group relative border-b border-[var(--ds-gray-200)] desk:rounded-[var(--ds-radius-8)] desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
+                className={`group relative border-b border-[var(--ds-gray-200)] desk:rounded-xl desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
                   dateOpen
-                    ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
-                    : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
+                    ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                    : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                 }`}
               >
                 <button
@@ -331,7 +331,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     >
                       Salida
                     </span>
-                    <span className="block text-sm font-normal text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="block text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       {leg.date ? formatShortDate(leg.date) : 'Seleccione la fecha'}
                     </span>
                   </div>
@@ -364,10 +364,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
               {/* Horario preferido del tramo */}
               <div
                 data-popover-owner={timeKey}
-                className={`group relative rounded-b-[var(--ds-radius-8)] desk:rounded-[var(--ds-radius-8)] border-0 desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
+                className={`group relative rounded-b-[var(--ds-radius-8)] desk:rounded-xl border-0 desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
                   timeOpen
-                    ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
-                    : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
+                    ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                    : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                 }`}
               >
                 <button
@@ -390,7 +390,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     >
                       Horario
                     </span>
-                    <span className="block text-sm font-normal text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="block text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       {formatFlightTimeSummary(currentLegTime)}
                     </span>
                   </div>

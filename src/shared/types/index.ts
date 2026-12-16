@@ -25,7 +25,15 @@ export type {
 export type DocType = 'C.C' | 'C.E' | 'PASAPORTE' | 'T.I' | 'NIT';
 export type Gender = 'Masculino' | 'Femenino' | 'Otro';
 export type CurrencyCode = 'COP' | 'USD' | 'EUR';
-export type SearchVertical = 'Vuelos' | 'Hoteles' | 'Paquetes' | 'Autos';
+export type SearchVertical =
+  | 'Vuelos'
+  | 'Hoteles'
+  | 'Vuelo + hotel'
+  | 'Paquetes'
+  | 'Cruceros'
+  | 'Autos'
+  | 'Parques'
+  | 'Asistencia';
 
 export interface User {
   id: string;

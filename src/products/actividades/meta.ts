@@ -6,7 +6,7 @@ export const actividadesProduct: ProductModule = {
   slug: 'actividades',
   category: 'Actividad',
   headerNavLabel: 'Actividades',
-  headerNavOrder: 7,
+  headerNavOrder: 10,
   meta: {
     Icon: Ticket,
     filterLabel: 'Actividades',

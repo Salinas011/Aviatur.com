@@ -7,7 +7,7 @@ export const tarjetaRegaloProduct: ProductModule = {
   slug: 'tarjeta-regalo',
   category: 'Tarjeta regalo',
   headerNavLabel: 'Tarjeta regalo',
-  headerNavOrder: 10,
+  headerNavOrder: 9,
   meta: {
     Icon: Gift,
     filterLabel: 'Tarjeta regalo',

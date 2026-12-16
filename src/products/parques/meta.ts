@@ -6,7 +6,8 @@ export const parquesProduct: ProductModule = {
   slug: 'parques',
   category: 'Parque',
   headerNavLabel: 'Parques',
-  headerNavOrder: 8,
+  headerNavOrder: 7,
+  searchVertical: 'Parques',
   meta: {
     Icon: FerrisWheel,
     filterLabel: 'Parques',
