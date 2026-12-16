@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   AppProvider,
   useApp,
@@ -28,12 +28,16 @@ import {
   HotelAvailabilityView,
   HotelCheckoutView,
   HotelSearch,
-  HotelHomeSections,
 } from '@products/hoteles';
+import { FlightHotelSearch } from '@products/vuelo-hotel/components/FlightHotelSearch';
+import { PackageSearch } from '@products/paquetes/components/PackageSearch';
+import { CruiseSearch } from '@products/cruceros/components/CruiseSearch';
+import { CarSearch } from '@products/autos/components/CarSearch';
+import { ParkSearch } from '@products/parques/components/ParkSearch';
+import { AssistanceSearch } from '@products/asistencia/components/AssistanceSearch';
 
 const MainContent: React.FC = () => {
   const { currentRoute, activeVertical } = useApp();
-  const [selectedHotelDest, setSelectedHotelDest] = useState<string | undefined>(undefined);
 
   if (currentRoute === 'dashboard/mi-cuenta') {
     return (
@@ -124,10 +128,35 @@ const MainContent: React.FC = () => {
   const heroTitleByVertical: Record<string, string> = {
     Vuelos: 'Reserve su próximo vuelo',
     Hoteles: 'Hoteles y alojamientos',
-    Paquetes: 'Paquetes de vuelo y hotel',
-    Autos: 'Alquiler de vehículos',
+    'Vuelo + hotel': 'Reserve vuelo y hotel en un solo lugar',
+    Paquetes: 'Reserve sus paquetes turísticos en Colombia y el mundo',
+    Cruceros: 'Su viaje ideal a bordo de un crucero',
+    Autos: 'Encuentre el carro ideal para su viaje',
+    Parques: 'Reserve las entradas a sus parques temáticos favoritos',
+    Asistencia: 'Viaje seguro con su tarjeta de asistencia',
   };
   const heroTitle = heroTitleByVertical[activeVertical] ?? heroTitleByVertical.Vuelos;
+
+  const renderActiveSearch = () => {
+    switch (activeVertical) {
+      case 'Hoteles':
+        return <HotelSearch embedded />;
+      case 'Vuelo + hotel':
+        return <FlightHotelSearch embedded />;
+      case 'Paquetes':
+        return <PackageSearch embedded />;
+      case 'Cruceros':
+        return <CruiseSearch embedded />;
+      case 'Autos':
+        return <CarSearch embedded />;
+      case 'Parques':
+        return <ParkSearch embedded />;
+      case 'Asistencia':
+        return <AssistanceSearch embedded />;
+      default:
+        return <FlightSearch embedded />;
+    }
+  };
 
   return (
     <div className="flex-1 flex flex-col">
@@ -135,7 +164,7 @@ const MainContent: React.FC = () => {
       <section className="relative bg-[var(--ds-white)] pt-5 pb-4 tablet:pt-7 tablet:pb-4 desk:pt-8 desk:pb-5">
         <div
           aria-hidden="true"
-          className={`hidden tablet:block absolute inset-x-0 top-0 bottom-[7.5rem] desk:bottom-[6rem] overflow-hidden pointer-events-none transition-colors duration-500 ${isHoteles ? 'bg-[var(--ds-hero-hotel-bg)]' : 'bg-[var(--ds-secondary)]'
+          className={`hidden tablet:block absolute inset-x-0 top-0 tablet:h-[13.5rem] desk:h-[12.5rem] overflow-hidden pointer-events-none transition-colors duration-500 ${isHoteles ? 'bg-[var(--ds-hero-hotel-bg)]' : 'bg-[var(--ds-secondary)]'
             }`}
         >
           <div
@@ -164,7 +193,7 @@ const MainContent: React.FC = () => {
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 tablet:px-8 mb-3.5 tablet:mb-4">
           <h1
             key={heroTitle}
-            className="text-2xl tablet:text-[28px] desk:text-[32px] font-bold text-[var(--ds-primary)] tablet:text-[var(--ds-white)] leading-tight tracking-tight max-w-[36ch] animate-fade-in"
+            className="text-2xl tablet:text-[28px] desk:text-[32px] font-bold text-[var(--ds-primary)] tablet:text-[var(--ds-white)] leading-tight tracking-tight animate-fade-in"
           >
             {heroTitle}
           </h1>
@@ -176,23 +205,13 @@ const MainContent: React.FC = () => {
             key={activeVertical}
             className="bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] animate-fade-in"
           >
-            {isHoteles ? (
-              <HotelSearch embedded selectedDestination={selectedHotelDest} />
-            ) : (
-              <FlightSearch embedded />
-            )}
+            {renderActiveSearch()}
           </div>
         </div>
       </section>
 
       {/* Home Content Sections */}
-      {isHoteles ? (
-        <HotelHomeSections
-          onSelectDestination={(dest) => setSelectedHotelDest(dest)}
-        />
-      ) : (
-        <HomeSections />
-      )}
+      <HomeSections />
 
       <Footer />
     </div>

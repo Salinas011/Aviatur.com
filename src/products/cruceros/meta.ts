@@ -7,6 +7,7 @@ export const crucerosProduct: ProductModule = {
   category: 'Crucero',
   headerNavLabel: 'Cruceros',
   headerNavOrder: 5,
+  searchVertical: 'Cruceros',
   meta: {
     Icon: Ship,
     filterLabel: 'Cruceros',

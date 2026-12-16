@@ -7,6 +7,9 @@ export interface HotelSearchSession {
   children: number;
   rooms: number;
   paymentMode: HotelPaymentMode;
+  breakfastIncluded?: boolean;
+  freeCancellation?: boolean;
+  starsFilter?: string;
 }
 
 export interface SelectedHotelSnapshot {

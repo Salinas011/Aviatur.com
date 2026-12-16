@@ -1402,3 +1402,36 @@ export const HOME_FAQS: readonly HomeFaqItem[] = [
       'Puede iniciar su solicitud desde Mis reservas o comunicarse con Servicio al cliente según las reglas de su tarifa.',
   },
 ];
+
+export const HOTEL_HOME_FAQS: readonly HomeFaqItem[] = [
+  {
+    id: 'hfaq-1',
+    question: '¿Qué diferencia hay entre pago en línea y pago en destino?',
+    answer:
+      'En pago en línea asegura su tarifa en COP u otra moneda al reservar. En pago en destino liquida directamente en el alojamiento al hacer check-in (disponible únicamente en COP).',
+  },
+  {
+    id: 'hfaq-2',
+    question: '¿Cómo identifico tarifas con desayuno o cancelación gratuita?',
+    answer:
+      'Puede activar los filtros rápidos de Desayuno incluido y Cancelación gratis desde el buscador o revisar las condiciones en cada habitación antes de confirmar.',
+  },
+  {
+    id: 'hfaq-3',
+    question: '¿Cómo ingreso la edad de los niños al reservar?',
+    answer:
+      'Indique la edad que tendrá cada menor en la fecha de check-in del viaje para calcular correctamente ocupación, camas y tarifas aplicables.',
+  },
+  {
+    id: 'hfaq-4',
+    question: '¿Dónde consulto mi reserva y factura electrónica?',
+    answer:
+      'Recibirá su confirmación por correo y podrá descargar su comprobante y factura electrónica en la sección Mis reservas.',
+  },
+  {
+    id: 'hfaq-5',
+    question: '¿Qué medios de pago acepta Aviatur.com para hoteles?',
+    answer:
+      'Aceptamos PSE, tarjetas de crédito con opción de hasta 36 cuotas, tarjetas débito habilitadas y tarjetas regalo Aviatur.',
+  },
+];

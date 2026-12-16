@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import type { CurrencyCode } from '@shared/types';
 import { FundamentalsIcon, type FundamentalsIconName } from '@shared/components/FundamentalsIcon';
@@ -21,7 +22,6 @@ import {
   type SupportChannelItem,
 } from './SupportChannelsWidget';
 
-const PRIORITY_SLUGS: readonly ProductSlug[] = ['vuelos', 'hoteles', 'paquetes', 'autos'];
 const MIN_DESKTOP_PRODUCTS = 4;
 
 const PRODUCT_NAV_ICONS: Record<ProductSlug, FundamentalsIconName> = {
@@ -29,7 +29,7 @@ const PRODUCT_NAV_ICONS: Record<ProductSlug, FundamentalsIconName> = {
   hoteles: 'bed',
   paquetes: 'luggage',
   autos: 'directions_car',
-  'arme-su-plan': 'tour',
+  'arme-su-plan': 'flights_and_hotels',
   cruceros: 'directions_boat',
   actividades: 'local_activity',
   parques: 'attractions',
@@ -75,9 +75,7 @@ export const Header: React.FC = () => {
   const lastScrollYRef = useRef(0);
   const headerVisibleRef = useRef(true);
 
-  const coreLinks = HEADER_PRODUCT_LINKS.filter((link) => PRIORITY_SLUGS.includes(link.slug));
-  const extraLinks = HEADER_PRODUCT_LINKS.filter((link) => !PRIORITY_SLUGS.includes(link.slug));
-  const orderedLinks: readonly HeaderProductLink[] = [...coreLinks, ...extraLinks];
+  const orderedLinks: readonly HeaderProductLink[] = HEADER_PRODUCT_LINKS;
 
   const brand = getBrandConfig(currentRoute);
   const firstName = user.name?.trim().split(/\s+/)[0] ?? '';
@@ -171,7 +169,7 @@ export const Header: React.FC = () => {
         setMoreMenuOpen(false);
         setMobileMenuOpen(false);
         setCurrencyModalOpen((prev) => {
-          if (prev) setMobileMenuOpen(true);
+          if (prev && window.innerWidth <= 950) setMobileMenuOpen(true);
           return false;
         });
         setSupportMenuOpen((prev) => {
@@ -197,30 +195,14 @@ export const Header: React.FC = () => {
     if (availableWidth <= 0) return;
 
     const itemNodes = measureEl.querySelectorAll<HTMLElement>('[data-nav-measure-item]');
-    const moreBtnNode = measureEl.querySelector<HTMLElement>('[data-nav-measure-more]');
     const gapPx = 4;
-    const moreBtnWidth = moreBtnNode ? moreBtnNode.offsetWidth + gapPx : 128;
-
-    let bestCount = MIN_DESKTOP_PRODUCTS;
-    let runningWidth = 0;
+    let totalAllWidth = 0;
 
     for (let i = 0; i < itemNodes.length; i++) {
-      const itemWidth = itemNodes[i].offsetWidth;
-      runningWidth += itemWidth + (i > 0 ? gapPx : 0);
-      const count = i + 1;
-      if (count < MIN_DESKTOP_PRODUCTS) continue;
-
-      const needsMoreBtn = count < itemNodes.length;
-      const totalRequired = runningWidth + (needsMoreBtn ? moreBtnWidth : 0);
-
-      if (totalRequired <= availableWidth) {
-        bestCount = count;
-      } else {
-        break;
-      }
+      totalAllWidth += itemNodes[i].offsetWidth + (i > 0 ? gapPx : 0);
     }
 
-    setVisibleProductCount(bestCount);
+    setVisibleProductCount(totalAllWidth <= availableWidth ? itemNodes.length : MIN_DESKTOP_PRODUCTS);
   }, []);
 
   useLayoutEffect(() => {
@@ -259,9 +241,7 @@ export const Header: React.FC = () => {
 
   const isDashboardRoute = currentRoute.startsWith('dashboard/');
   const isHeaderVisible = headerVisible || userMenuOpen || moreMenuOpen;
-
-  const visibleDesktopLinks = orderedLinks.slice(0, visibleProductCount);
-  const overflowDesktopLinks = orderedLinks.slice(visibleProductCount);
+  const showSecondRowStrip = visibleProductCount < orderedLinks.length;
 
   return (
     <>
@@ -361,9 +341,9 @@ export const Header: React.FC = () => {
 
             <nav
               aria-label="Productos y verticales de viaje"
-              className="flex items-center gap-1 min-w-0"
+              className={showSecondRowStrip ? 'hidden' : 'flex items-center gap-1 min-w-0'}
             >
-              {visibleDesktopLinks.map((productLink) => {
+              {orderedLinks.map((productLink) => {
                 const isActive =
                   !isDashboardRoute &&
                   Boolean(productLink.searchVertical) &&
@@ -388,81 +368,32 @@ export const Header: React.FC = () => {
                   </button>
                 );
               })}
-
-              {overflowDesktopLinks.length > 0 && (
-                <div className="relative shrink-0" ref={moreMenuRef}>
-                  <button
-                    type="button"
-                    aria-expanded={moreMenuOpen}
-                    aria-haspopup="menu"
-                    onClick={() => setMoreMenuOpen((prev) => !prev)}
-                    className={`inline-flex items-center gap-1 px-2 wide:px-2.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-xl text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${moreMenuOpen
-                      ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
-                      : 'text-[var(--ds-secondary)] font-medium hover:bg-[var(--ds-surface)] hover:text-[var(--ds-primary)]'
-                      }`}
-                  >
-                    <span>Más servicios</span>
-                    <FundamentalsIcon
-                      name="keyboard_arrow_down"
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${moreMenuOpen ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </button>
-
-                  {moreMenuOpen && (
-                    <div
-                      role="menu"
-                      aria-label="Más productos y servicios"
-                      className="absolute right-0 mt-1.5 w-60 bg-white rounded-2xl shadow-[var(--ds-shadow-lg)] border border-[var(--ds-gray-200)] p-1.5 z-50 space-y-0.5 animate-scale-in"
-                    >
-                      {overflowDesktopLinks.map((productLink) => {
-                        const isActive =
-                          !isDashboardRoute &&
-                          Boolean(productLink.searchVertical) &&
-                          activeVertical === productLink.searchVertical;
-                        return (
-                          <button
-                            key={productLink.slug}
-                            role="menuitem"
-                            type="button"
-                            onClick={() => handleSelectProduct(productLink)}
-                            className={`w-full flex items-center gap-2.5 px-3 min-h-[2.75rem] rounded-xl text-left text-sm transition-colors cursor-pointer ${isActive
-                              ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
-                              : 'text-[var(--ds-secondary)] font-medium hover:bg-[var(--ds-surface)] hover:text-[var(--ds-primary)]'
-                              }`}
-                          >
-                            <FundamentalsIcon
-                              name={PRODUCT_NAV_ICONS[productLink.slug] ?? 'flight'}
-                              className="w-4 h-4 shrink-0"
-                            />
-                            <span>{productLink.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </nav>
           </div>
 
           {/* Right: Moneda (Desk+) y Cuenta */}
           <div className="flex items-center gap-1.5 tablet:gap-2.5 min-w-0 shrink-0 justify-self-end">
-            <label className="hidden desk:flex items-center gap-1.5 px-3 py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-surface)] border border-[var(--ds-gray-200)] text-xs font-bold text-[var(--ds-secondary)] shrink-0 cursor-pointer hover:border-[var(--ds-primary)]/40 transition-colors focus-within:outline-2 focus-within:outline-[var(--ds-primary)] focus-within:outline-offset-2">
+            <button
+              type="button"
+              aria-label={`Cambiar moneda (actual: ${currency})`}
+              aria-haspopup="dialog"
+              aria-expanded={currencyModalOpen}
+              onClick={() => {
+                setDraftCurrency(currency);
+                setCurrencyQuery('');
+                setCurrencyModalOpen(true);
+              }}
+              className="hidden desk:flex items-center gap-1.5 px-3 py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-surface)] border border-[var(--ds-gray-200)] text-xs font-bold text-[var(--ds-secondary)] shrink-0 cursor-pointer hover:border-[var(--ds-primary)]/40 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2"
+            >
               {currency === 'COP' && <CountryFlag code="CO" size="sm" />}
               {currency === 'USD' && <CountryFlag code="US" size="sm" />}
               {currency === 'EUR' && <CountryFlag code="EU" size="sm" />}
-              <select
-                aria-label="Seleccionar moneda"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="appearance-none bg-transparent text-xs font-bold text-[var(--ds-secondary)] focus:outline-hidden cursor-pointer text-center"
-              >
-                <option value="COP">COP</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-              </select>
-            </label>
+              <span>{currency}</span>
+              <FundamentalsIcon
+                name="keyboard_arrow_down"
+                className={`w-3.5 h-3.5 text-[var(--ds-gray-700)] transition-transform duration-200 ${currencyModalOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
 
             {isAuthenticated ? (
               <div className="relative min-w-0" ref={menuRef}>
@@ -472,7 +403,7 @@ export const Header: React.FC = () => {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="group flex items-center justify-center w-11 h-11 tablet:w-auto tablet:px-3.5 tablet:py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-primary-25)] border border-[var(--ds-primary)]/25 text-[var(--ds-primary)] tablet:bg-[var(--ds-white)] tablet:border-[var(--ds-gray-200)] tablet:text-[var(--ds-secondary)] hover:bg-[var(--ds-primary-50)] tablet:hover:bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]/40 transition-colors text-sm font-bold cursor-pointer shrink-0"
+                  className="group flex items-center justify-center w-11 h-11 tablet:w-auto tablet:px-3.5 tablet:py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-primary-25)] border border-[var(--ds-primary)]/25 text-[var(--ds-primary)] hover:bg-[var(--ds-primary-50)] hover:border-[var(--ds-primary)]/40 transition-colors text-sm font-bold cursor-pointer shrink-0"
                 >
                   <span aria-hidden="true" className="tablet:hidden leading-none tracking-tight uppercase">
                     {userInitials}
@@ -480,16 +411,12 @@ export const Header: React.FC = () => {
                   <span className="hidden tablet:inline-flex items-center gap-2 min-w-0">
                     <FundamentalsIcon
                       name="account_circle"
-                      className={`w-4 h-4 shrink-0 transition-colors ${userMenuOpen
-                        ? 'text-[var(--ds-primary)]'
-                        : 'text-[var(--ds-secondary)] group-hover:text-[var(--ds-primary)]'
-                        }`}
+                      className="w-4 h-4 shrink-0 text-[var(--ds-primary)] transition-colors"
                     />
                     <span className="truncate">{displayFullName}</span>
                     <FundamentalsIcon
                       name="keyboard_arrow_down"
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${userMenuOpen ? 'rotate-180 text-[var(--ds-primary)]' : 'text-[var(--ds-gray-700)]'
-                        }`}
+                      className={`w-4 h-4 shrink-0 text-[var(--ds-primary)] transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`}
                     />
                   </span>
                 </button>
@@ -589,13 +516,13 @@ export const Header: React.FC = () => {
                 type="button"
                 aria-label="Ingresar a su cuenta"
                 onClick={() => setIsLoginModalOpen(true)}
-                className="group flex items-center justify-center gap-1.5 w-11 h-11 tablet:w-auto tablet:px-3.5 py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-white)] border border-[var(--ds-gray-200)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]/40 text-sm font-bold text-[var(--ds-secondary)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="group flex items-center justify-center gap-1.5 px-2.5 tablet:px-3.5 py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-white)] border border-[var(--ds-gray-200)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]/40 text-xs tablet:text-sm font-bold text-[var(--ds-secondary)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FundamentalsIcon
                   name="account_circle"
-                  className="w-5 h-5 tablet:w-4 tablet:h-4 text-[var(--ds-secondary)] group-hover:text-[var(--ds-primary)] transition-colors shrink-0"
+                  className="w-4 h-4 text-[var(--ds-secondary)] group-hover:text-[var(--ds-primary)] transition-colors shrink-0"
                 />
-                <span className="hidden tablet:inline">Ingresar</span>
+                <span>Ingresar</span>
               </button>
             )}
           </div>
@@ -712,33 +639,70 @@ export const Header: React.FC = () => {
               }}
             />
           </SearchLayerShell>
+        </div>
 
-          <SearchLayerShell
-            open={currencyModalOpen}
-            isMobileViewport={true}
-            title="Cambio de moneda"
-            onClose={() => {
+        {/* Modal Cambio de moneda (mismo patrón de modales del sistema: SupportChannelModal / SearchLayerShell) */}
+        {currencyModalOpen && typeof document !== 'undefined' && createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="currency-modal-title"
+            onClick={() => {
               setCurrencyModalOpen(false);
-              setMobileMenuOpen(true);
+              if (window.innerWidth <= 950) setMobileMenuOpen(true);
             }}
+            className="fixed inset-0 z-[9990] flex items-end tablet:items-center justify-center pt-16 tablet:p-4 bg-black/50 backdrop-blur-[2px] animate-fade-in"
           >
-            <div className="flex-1 flex flex-col justify-between gap-4">
-              <div className="space-y-4">
-                <p className="text-xs text-[var(--ds-gray-700)]">
-                  Seleccione la moneda de su preferencia
-                </p>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full tablet:max-w-[720px] desk:max-w-[920px] mt-auto tablet:mt-0 flex flex-col items-end gap-3"
+            >
+              {/* Botón cerrar arriba a la derecha (mismo patrón w-11 h-11 en todos los tamaños) */}
+              <button
+                type="button"
+                aria-label="Cerrar cambio de moneda"
+                onClick={() => {
+                  setCurrencyModalOpen(false);
+                  if (window.innerWidth <= 950) setMobileMenuOpen(true);
+                }}
+                className="flex mr-4 tablet:mr-0 w-11 h-11 rounded-full bg-[var(--ds-white)] text-[var(--ds-secondary)] shadow-[var(--ds-shadow-lg)] items-center justify-center hover:bg-[var(--ds-surface)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)]"
+              >
+                <FundamentalsIcon name="close" className="w-4 h-4" />
+              </button>
 
-                <InputField
-                  value={currencyQuery}
-                  onChange={(e) => setCurrencyQuery(e.target.value)}
-                  placeholder="Buscar por nombre, código o país"
-                  aria-label="Buscar moneda por nombre, código o país"
-                  clearable
-                  onClear={() => setCurrencyQuery('')}
-                  leftIcon={<FundamentalsIcon name="search" className="w-4 h-4" />}
-                />
+              <div className="w-full h-[78dvh] max-h-[82dvh] tablet:h-auto bg-[var(--ds-white)] rounded-t-3xl tablet:rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] flex flex-col animate-sheet-up tablet:animate-scale-in">
 
-                <div className="space-y-2" role="radiogroup" aria-label="Opciones de moneda">
+              <div className="flex-1 overflow-y-auto px-5 pt-5 pb-4 tablet:px-7 tablet:pt-6 tablet:pb-5 flex flex-col gap-4 tablet:gap-5">
+                <div className="space-y-1">
+                  <h2
+                    id="currency-modal-title"
+                    className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)]"
+                  >
+                    Cambio de moneda
+                  </h2>
+                  <p className="text-xs tablet:text-sm text-[var(--ds-gray-700)]">
+                    Seleccione la moneda de su preferencia
+                  </p>
+                </div>
+
+                {/* Buscador visible solo en Phone */}
+                <div className="tablet:hidden">
+                  <InputField
+                    value={currencyQuery}
+                    onChange={(e) => setCurrencyQuery(e.target.value)}
+                    placeholder="Buscar por nombre, código o país"
+                    aria-label="Buscar moneda por nombre, código o país"
+                    clearable
+                    onClear={() => setCurrencyQuery('')}
+                    leftIcon={<FundamentalsIcon name="search" className="w-4 h-4" />}
+                  />
+                </div>
+
+                <div
+                  className="grid grid-cols-1 tablet:grid-cols-2 desk:grid-cols-3 gap-2.5 tablet:gap-3"
+                  role="radiogroup"
+                  aria-label="Opciones de moneda"
+                >
                   {(
                     [
                       { code: 'COP' as const, flag: 'CO' as const, keywords: 'peso colombiano colombia cop' },
@@ -785,16 +749,16 @@ export const Header: React.FC = () => {
                 </div>
               </div>
 
-              <div className="sticky bottom-0 -mx-5 px-5 py-3.5 bg-[var(--ds-white)] border-t border-[var(--ds-gray-200)] grid grid-cols-2 gap-2.5 shrink-0">
+              <div className="px-5 py-3.5 tablet:px-7 tablet:py-4 bg-[var(--ds-white)] border-t border-[var(--ds-gray-200)] grid grid-cols-2 tablet:flex tablet:items-center tablet:justify-end gap-2.5 tablet:gap-3 rounded-b-2xl shrink-0">
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
                   onClick={() => {
                     setCurrencyModalOpen(false);
-                    setMobileMenuOpen(true);
+                    if (window.innerWidth <= 950) setMobileMenuOpen(true);
                   }}
-                  className="min-h-[2.75rem]"
+                  className="min-h-[2.75rem] tablet:px-6"
                 >
                   Cancelar
                 </Button>
@@ -807,14 +771,16 @@ export const Header: React.FC = () => {
                     trackClarityEvent('header_currency_change');
                     setCurrencyModalOpen(false);
                   }}
-                  className="min-h-[2.75rem]"
+                  className="min-h-[2.75rem] tablet:px-6"
                 >
                   Guardar cambios
                 </Button>
               </div>
             </div>
-          </SearchLayerShell>
-        </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
         {/* Mobile & Tablet Horizontal Product Strip inside Navbar (<= 950px):
           Posicionada fuera del flujo (top-full) para que al ocultarse (-translate-y-full detrás del Top Bar)
@@ -822,7 +788,7 @@ export const Header: React.FC = () => {
         <nav
           aria-label="Productos y verticales de viaje"
           aria-hidden={!isHeaderVisible}
-          className={`desk:hidden absolute inset-x-0 top-full h-14 z-10 bg-white border-b border-[var(--color-avia-border)]/70 flex items-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isHeaderVisible
+          className={`${showSecondRowStrip ? '' : 'desk:hidden'} absolute inset-x-0 top-full h-14 z-10 bg-white border-b border-[var(--color-avia-border)]/70 flex items-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isHeaderVisible
             ? 'translate-y-0 shadow-xs'
             : '-translate-y-full pointer-events-none'
             }`}
@@ -869,7 +835,7 @@ export const Header: React.FC = () => {
           />
         </nav>
       </header>
-      <div className="h-14 shrink-0 desk:hidden" aria-hidden="true" />
+      <div className={`h-14 shrink-0 ${showSecondRowStrip ? '' : 'desk:hidden'}`} aria-hidden="true" />
       <SupportChannelModal
         channel={activeSupportChannel}
         onClose={() => setActiveSupportChannel(null)}

@@ -100,6 +100,7 @@ interface AppContextType {
   selectedHotelForRoomList: SelectedHotelSnapshot | null;
   hotelCheckoutDraft: HotelCheckoutDraft | null;
   performHotelSearch: (query: HotelSearchSession) => void;
+  removeRecentHotelSearch: (idx: number) => void;
   selectHotelForRoomList: (hotel: SelectedHotelSnapshot) => void;
   startHotelCheckout: (draft: HotelCheckoutDraft) => void;
   completeHotelCheckout: (payload: {
@@ -894,6 +895,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedHotelForRoomList,
         hotelCheckoutDraft,
         performHotelSearch,
+        removeRecentHotelSearch: (idx: number) => {
+          setRecentHotelSearches((prev) => prev.filter((_, i) => i !== idx));
+        },
         selectHotelForRoomList,
         startHotelCheckout,
         completeHotelCheckout,

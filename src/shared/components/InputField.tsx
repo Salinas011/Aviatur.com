@@ -166,9 +166,9 @@ export const InputField: React.FC<InputFieldProps> = ({
     const resolvedLabelColor =
       resolvedState === 'error'
         ? 'text-[var(--ds-destructive)]'
-        : isActive || isFocused || hasValue
-          ? 'text-[var(--ds-secondary)]'
-          : 'text-[var(--ds-gray-800)]';
+        : isActive || isFocused
+          ? 'text-[var(--ds-primary)]'
+          : 'text-[var(--ds-gray-700)]';
 
     return (
       <div className={`flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 w-full min-w-0 ${containerClassName}`}>
@@ -193,7 +193,7 @@ export const InputField: React.FC<InputFieldProps> = ({
             aria-invalid={resolvedState === 'error'}
             aria-describedby={helperId}
             disabled={isDisabled || inputDisabled}
-            className={`w-full text-base tablet:text-sm font-normal leading-snug bg-transparent focus:outline-hidden truncate text-[var(--ds-secondary)] placeholder-[var(--ds-gray-500)] ${className}`}
+            className={`w-full text-base tablet:text-sm font-semibold placeholder:font-normal leading-snug bg-transparent focus:outline-hidden truncate text-[var(--ds-secondary)] placeholder-[var(--ds-gray-500)] ${className}`}
             {...inputRest}
             type={inputType}
             onFocus={(e) => {

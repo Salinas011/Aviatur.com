@@ -7,7 +7,8 @@ export const asistenciaProduct: ProductModule = {
   slug: 'asistencia',
   category: 'Asistencia',
   headerNavLabel: 'Asistencia',
-  headerNavOrder: 9,
+  headerNavOrder: 8,
+  searchVertical: 'Asistencia',
   meta: {
     Icon: ShieldCheck,
     filterLabel: 'Asistencia',
