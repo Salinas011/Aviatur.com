@@ -141,7 +141,7 @@ export const PackageSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fal
               ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
               : openDropdown
                 ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
               }`}
           >
             <ValidationTooltip message={validationError} align="left" onDismiss={clearValidation} />

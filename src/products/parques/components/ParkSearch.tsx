@@ -174,7 +174,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
               }}
               aria-haspopup="dialog"
               aria-expanded={activeModal === 'park'}
-              className="w-full min-h-[3.5rem] rounded-xl border border-transparent bg-[var(--ds-surface)]/75 hover:bg-[var(--ds-surface)] px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+              className="w-full min-h-[3.5rem] rounded-xl border border-transparent bg-[var(--ds-surface)]/75 hover:bg-[var(--ds-gray-100)]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <FundamentalsIcon name="attractions" className="w-5 h-5 text-[var(--ds-secondary)] shrink-0" />
@@ -204,7 +204,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   }}
                   aria-expanded={activeModal === 'venue'}
                   aria-haspopup="dialog"
-                  className="w-full min-h-[3.5rem] rounded-xl border border-transparent bg-[var(--ds-surface)]/75 hover:bg-[var(--ds-surface)] px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                  className="w-full min-h-[3.5rem] rounded-xl border border-transparent bg-[var(--ds-surface)]/75 hover:bg-[var(--ds-gray-100)]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="location_on" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
@@ -244,7 +244,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                     <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                       Fecha de inicio
                     </span>
-                    <span className="block text-sm text-[var(--ds-secondary)] avia-tabular truncate">
+                    <span className="block text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                       {formatDisplayDate(startDate)}
                     </span>
                   </span>
@@ -296,7 +296,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                       <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                         Tickets
                       </span>
-                      <span className="block text-sm text-[var(--ds-secondary)] avia-tabular truncate">
+                      <span className="block text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         {adults} {adults === 1 ? 'Adulto' : 'Adultos'}{children > 0 ? `, ${children} ${children === 1 ? 'Niño' : 'Niños'}` : ''}
                       </span>
                     </span>

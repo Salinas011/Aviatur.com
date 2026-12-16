@@ -193,7 +193,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
               ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
               : openPopover === 'pickup'
                 ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
               }`}
           >
             <ValidationTooltip message={validationField === 'pickup' ? validationError : null} align="left" onDismiss={clearValidation} />
@@ -343,7 +343,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : openPopover === 'pickupDate'
                     ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
                 <ValidationTooltip message={validationField === 'pickupDate' ? validationError : null} onDismiss={clearValidation} />
@@ -357,7 +357,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
                     Recogida
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] avia-tabular">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular">
                     <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
                     <span>{formatDisplayDate(pickupDate)}</span>
                   </span>
@@ -411,7 +411,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : openPopover === 'dropoffDate'
                     ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
                 <ValidationTooltip message={validationField === 'dropoffDate' ? validationError : null} align="right" onDismiss={clearValidation} />
@@ -425,7 +425,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
                     Entrega
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] avia-tabular">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular">
                     <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
                     <span>{formatDisplayDate(dropoffDate)}</span>
                   </span>

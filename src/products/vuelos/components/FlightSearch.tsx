@@ -28,7 +28,7 @@ import {
 } from '../data/flightMoreOptions';
 import {
   searchFlightLocations,
-  normalizeSearchText,
+  isSameFlightCity,
 } from '../data/flightLocations';
 
 type PopoverKey = string | null;
@@ -305,8 +305,8 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
           showFieldValidation('multiCity', `Seleccione un destino válido de la lista para el vuelo ${i + 1}.`);
           return;
         }
-        if (normalizeSearchText(leg.origin) === normalizeSearchText(leg.destination)) {
-          showFieldValidation('multiCity', `El origen y destino del vuelo ${i + 1} no pueden ser iguales.`);
+        if (isSameFlightCity(leg.origin, leg.destination)) {
+          showFieldValidation('multiCity', `El origen y destino del vuelo ${i + 1} no pueden ser de la misma ciudad.`);
           return;
         }
         if (!leg.date) {
@@ -383,8 +383,8 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
       return;
     }
 
-    if (normalizeSearchText(origin) === normalizeSearchText(destination)) {
-      showFieldValidation('destination', 'Origen y destino no pueden ser iguales.');
+    if (isSameFlightCity(origin, destination)) {
+      showFieldValidation('destination', 'Origen y destino no pueden ser de la misma ciudad.');
       return;
     }
 
