@@ -13,7 +13,13 @@ import {
   type ProductSlug,
 } from '@products/registry';
 import { setClarityTag, trackClarityEvent } from '@shared/utils/clarity';
-import { LogOut, Users } from 'lucide-react';
+import { ChevronRight, Headphones, LogOut, Users } from 'lucide-react';
+import {
+  SupportChannelModal,
+  SupportChannelsList,
+  triggerSupportChannel,
+  type SupportChannelItem,
+} from './SupportChannelsWidget';
 
 const PRIORITY_SLUGS: readonly ProductSlug[] = ['vuelos', 'hoteles', 'paquetes', 'autos'];
 const MIN_DESKTOP_PRODUCTS = 4;
@@ -52,6 +58,8 @@ export const Header: React.FC = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currencyModalOpen, setCurrencyModalOpen] = useState(false);
+  const [supportMenuOpen, setSupportMenuOpen] = useState(false);
+  const [activeSupportChannel, setActiveSupportChannel] = useState<SupportChannelItem | null>(null);
   const [draftCurrency, setDraftCurrency] = useState<CurrencyCode>(currency);
   const [currencyQuery, setCurrencyQuery] = useState('');
   const [visibleProductCount, setVisibleProductCount] = useState<number>(MIN_DESKTOP_PRODUCTS);
@@ -114,6 +122,22 @@ export const Header: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 951px)');
+    const handleBreakpointChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) {
+        setMobileMenuOpen(false);
+        setSupportMenuOpen(false);
+        setCurrencyModalOpen(false);
+      } else {
+        setMoreMenuOpen(false);
+      }
+    };
+    handleBreakpointChange(mq);
+    mq.addEventListener('change', handleBreakpointChange);
+    return () => mq.removeEventListener('change', handleBreakpointChange);
+  }, []);
+
+  useEffect(() => {
     const el = mobileStripRef.current;
     if (!el) return;
     const syncFade = () => {
@@ -147,6 +171,10 @@ export const Header: React.FC = () => {
         setMoreMenuOpen(false);
         setMobileMenuOpen(false);
         setCurrencyModalOpen((prev) => {
+          if (prev) setMobileMenuOpen(true);
+          return false;
+        });
+        setSupportMenuOpen((prev) => {
           if (prev) setMobileMenuOpen(true);
           return false;
         });
@@ -578,194 +606,215 @@ export const Header: React.FC = () => {
           <SearchLayerShell
             open={mobileMenuOpen}
             isMobileViewport={true}
-                title="Menú"
-                onClose={() => setMobileMenuOpen(false)}
-              >
-                <div className="space-y-5">
-                  {/* Cambio de moneda (disparador tipo dropdown pill como en Figma) */}
-                  <div className="space-y-2.5">
-                    <p className="text-sm font-bold text-[var(--ds-primary)]">
-                      Cambio de moneda
-                    </p>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-expanded={currencyModalOpen}
-                      onClick={() => {
-                        setDraftCurrency(currency);
-                        setCurrencyQuery('');
-                        setMobileMenuOpen(false);
-                        setCurrencyModalOpen(true);
-                      }}
-                      className="w-full flex items-center justify-between gap-2 px-4 min-h-[2.75rem] rounded-full border border-[var(--ds-gray-300)] bg-[var(--ds-white)] text-sm font-semibold text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <CountryFlag
-                          code={currency === 'COP' ? 'CO' : currency === 'USD' ? 'US' : 'EU'}
-                          size="sm"
-                        />
-                        <span>{currency}</span>
-                      </span>
-                      <FundamentalsIcon
-                        name="keyboard_arrow_down"
-                        className="w-4 h-4 text-[var(--ds-secondary)] shrink-0"
-                      />
-                    </button>
-                  </div>
-
-                  {/* Información de contacto */}
-                  <div className="space-y-2.5 pt-4 border-t border-[var(--ds-gray-200)]">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--ds-gray-700)]">
-                      Información de contacto
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        showToast(brand.whatsappToastTitle, 'Un asesor atenderá su solicitud en instantes.', 'info');
-                      }}
-                      className="w-full flex items-center gap-3 px-3.5 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-sm font-semibold transition-colors cursor-pointer text-left"
-                    >
-                      <FundamentalsIcon name="whatsapp" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                      <span>{brand.whatsappLabel}</span>
-                    </button>
-
-                    <a
-                      href={brand.supportPhoneHref}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full flex items-center gap-3 px-3.5 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-sm font-semibold transition-colors avia-tabular"
-                    >
-                      <FundamentalsIcon name="call" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                      <span>{brand.supportPhoneDisplay}</span>
-                    </a>
-
-                    <a
-                      href={brand.supportNationalHref}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full flex items-center gap-3 px-3.5 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-sm font-semibold transition-colors avia-tabular"
-                    >
-                      <FundamentalsIcon name="call" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                      <span>{brand.supportNationalDisplay}</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        navigateTo('dashboard/mis-reservas');
-                      }}
-                      className="w-full flex items-center gap-3 px-3.5 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-sm font-semibold transition-colors cursor-pointer text-left"
-                    >
-                      <FundamentalsIcon name="confirmation_number" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                      <span>Mis reservas y facturación</span>
-                    </button>
-                  </div>
-                </div>
-              </SearchLayerShell>
-
-              <SearchLayerShell
-                open={currencyModalOpen}
-                isMobileViewport={true}
-                title="Cambio de moneda"
-                onClose={() => {
-                  setCurrencyModalOpen(false);
-                  setMobileMenuOpen(true);
-                }}
-              >
-                <div className="flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-4">
-                    <p className="text-xs text-[var(--ds-gray-700)]">
-                      Seleccione la moneda de su preferencia
-                    </p>
-
-                    <InputField
-                      value={currencyQuery}
-                      onChange={(e) => setCurrencyQuery(e.target.value)}
-                      placeholder="Buscar por nombre, código o país"
-                      aria-label="Buscar moneda por nombre, código o país"
-                      clearable
-                      onClear={() => setCurrencyQuery('')}
-                      leftIcon={<FundamentalsIcon name="search" className="w-4 h-4" />}
+            title="Menú"
+            onClose={() => setMobileMenuOpen(false)}
+          >
+            <div className="space-y-5">
+              {/* Cambio de moneda (disparador tipo dropdown pill como en Figma) */}
+              <div className="space-y-2.5">
+                <p className="text-sm font-bold text-[var(--ds-primary)]">
+                  Cambio de moneda
+                </p>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={currencyModalOpen}
+                  onClick={() => {
+                    setDraftCurrency(currency);
+                    setCurrencyQuery('');
+                    setMobileMenuOpen(false);
+                    setCurrencyModalOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-4 min-h-[2.75rem] rounded-full border border-[var(--ds-gray-300)] bg-[var(--ds-white)] text-sm font-semibold text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <CountryFlag
+                      code={currency === 'COP' ? 'CO' : currency === 'USD' ? 'US' : 'EU'}
+                      size="sm"
                     />
+                    <span>{currency}</span>
+                  </span>
+                  <FundamentalsIcon
+                    name="keyboard_arrow_down"
+                    className="w-4 h-4 text-[var(--ds-secondary)] shrink-0"
+                  />
+                </button>
+              </div>
 
-                    <div className="space-y-2" role="radiogroup" aria-label="Opciones de moneda">
-                      {(
-                        [
-                          { code: 'COP' as const, flag: 'CO' as const, keywords: 'peso colombiano colombia cop' },
-                          { code: 'USD' as const, flag: 'US' as const, keywords: 'dolar estadounidense estados unidos usa usd' },
-                          { code: 'EUR' as const, flag: 'EU' as const, keywords: 'euro europa eur' },
-                        ] as const
-                      )
-                        .filter((item) => {
-                          const q = currencyQuery.trim().toLowerCase();
-                          return !q || item.code.toLowerCase().includes(q) || item.keywords.includes(q);
-                        })
-                        .map((item) => {
-                          const active = draftCurrency === item.code;
-                          return (
-                            <button
-                              key={item.code}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              onClick={() => setDraftCurrency(item.code)}
-                              className={`w-full flex items-center justify-between px-4 min-h-[3rem] rounded-xl border text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${active
-                                ? 'border-[var(--ds-primary)] bg-[var(--ds-white)] text-[var(--ds-primary)] font-bold'
-                                : 'border-[var(--ds-gray-200)] bg-[var(--ds-white)] text-[var(--ds-secondary)] font-medium hover:bg-[var(--ds-surface)]'
-                                }`}
-                            >
-                              <span className="inline-flex items-center gap-3">
-                                <CountryFlag code={item.flag} size="sm" />
-                                <span>{item.code}</span>
-                              </span>
-                              <span
-                                aria-hidden="true"
-                                className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${active
-                                  ? 'border-[var(--ds-primary)]'
-                                  : 'border-[var(--ds-gray-500)]'
-                                  }`}
-                              >
-                                {active && (
-                                  <span className="w-2 h-2 rounded-full bg-[var(--ds-primary)]" />
-                                )}
-                              </span>
-                            </button>
-                          );
-                        })}
-                    </div>
-                  </div>
+              {/* Accesos del menú */}
+              <div className="space-y-2.5 pt-4 border-t border-[var(--ds-gray-200)]">
+                <p className="text-sm font-bold text-[var(--ds-primary)]">
+                  Atención y reservas
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setSupportMenuOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-3 px-4 min-h-[3.25rem] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]/40 text-[var(--ds-secondary)] transition-colors cursor-pointer text-left"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-full bg-[var(--ds-primary-25)] text-[var(--ds-primary)] flex items-center justify-center shrink-0"
+                    >
+                      <Headphones className="w-4 h-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold leading-tight">
+                        Canales de atención
+                      </span>
+                      <span className="block text-xs text-[var(--ds-gray-700)] leading-tight mt-0.5">
+                        Llamada, WhatsApp, soporte y oficinas
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[var(--ds-gray-600)] shrink-0" aria-hidden="true" />
+                </button>
 
-                  <div className="sticky bottom-0 -mx-5 px-5 py-3.5 bg-[var(--ds-white)] border-t border-[var(--ds-gray-200)] grid grid-cols-2 gap-2.5 shrink-0">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        setCurrencyModalOpen(false);
-                        setMobileMenuOpen(true);
-                      }}
-                      className="min-h-[2.75rem]"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigateTo('dashboard/mis-reservas');
+                  }}
+                  className="w-full flex items-center justify-between gap-3 px-4 min-h-[3.25rem] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-primary)]/40 text-[var(--ds-secondary)] transition-colors cursor-pointer text-left"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-full bg-[var(--ds-primary-25)] text-[var(--ds-primary)] flex items-center justify-center shrink-0"
                     >
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      onClick={() => {
-                        setCurrency(draftCurrency);
-                        trackClarityEvent('header_currency_change');
-                        setCurrencyModalOpen(false);
-                      }}
-                      className="min-h-[2.75rem]"
-                    >
-                      Guardar cambios
-                    </Button>
-                  </div>
-                </div>
-              </SearchLayerShell>
+                      <FundamentalsIcon name="confirmation_number" className="w-4 h-4" />
+                    </span>
+                    <span className="text-sm font-semibold">Mis reservas y facturación</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[var(--ds-gray-600)] shrink-0" aria-hidden="true" />
+                </button>
+              </div>
             </div>
+          </SearchLayerShell>
+
+          <SearchLayerShell
+            open={supportMenuOpen}
+            isMobileViewport={true}
+            title="Canales de atención"
+            onClose={() => {
+              setSupportMenuOpen(false);
+              setMobileMenuOpen(true);
+            }}
+          >
+            <SupportChannelsList
+              onSelect={(channel) => {
+                setSupportMenuOpen(false);
+                triggerSupportChannel(channel, setActiveSupportChannel, showToast);
+              }}
+            />
+          </SearchLayerShell>
+
+          <SearchLayerShell
+            open={currencyModalOpen}
+            isMobileViewport={true}
+            title="Cambio de moneda"
+            onClose={() => {
+              setCurrencyModalOpen(false);
+              setMobileMenuOpen(true);
+            }}
+          >
+            <div className="flex-1 flex flex-col justify-between gap-4">
+              <div className="space-y-4">
+                <p className="text-xs text-[var(--ds-gray-700)]">
+                  Seleccione la moneda de su preferencia
+                </p>
+
+                <InputField
+                  value={currencyQuery}
+                  onChange={(e) => setCurrencyQuery(e.target.value)}
+                  placeholder="Buscar por nombre, código o país"
+                  aria-label="Buscar moneda por nombre, código o país"
+                  clearable
+                  onClear={() => setCurrencyQuery('')}
+                  leftIcon={<FundamentalsIcon name="search" className="w-4 h-4" />}
+                />
+
+                <div className="space-y-2" role="radiogroup" aria-label="Opciones de moneda">
+                  {(
+                    [
+                      { code: 'COP' as const, flag: 'CO' as const, keywords: 'peso colombiano colombia cop' },
+                      { code: 'USD' as const, flag: 'US' as const, keywords: 'dolar estadounidense estados unidos usa usd' },
+                      { code: 'EUR' as const, flag: 'EU' as const, keywords: 'euro europa eur' },
+                    ] as const
+                  )
+                    .filter((item) => {
+                      const q = currencyQuery.trim().toLowerCase();
+                      return !q || item.code.toLowerCase().includes(q) || item.keywords.includes(q);
+                    })
+                    .map((item) => {
+                      const active = draftCurrency === item.code;
+                      return (
+                        <button
+                          key={item.code}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setDraftCurrency(item.code)}
+                          className={`w-full flex items-center justify-between px-4 min-h-[3rem] rounded-xl border text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${active
+                            ? 'border-[var(--ds-primary)] bg-[var(--ds-white)] text-[var(--ds-primary)] font-bold'
+                            : 'border-[var(--ds-gray-200)] bg-[var(--ds-white)] text-[var(--ds-secondary)] font-medium hover:bg-[var(--ds-surface)]'
+                            }`}
+                        >
+                          <span className="inline-flex items-center gap-3">
+                            <CountryFlag code={item.flag} size="sm" />
+                            <span>{item.code}</span>
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${active
+                              ? 'border-[var(--ds-primary)]'
+                              : 'border-[var(--ds-gray-500)]'
+                              }`}
+                          >
+                            {active && (
+                              <span className="w-2 h-2 rounded-full bg-[var(--ds-primary)]" />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+
+              <div className="sticky bottom-0 -mx-5 px-5 py-3.5 bg-[var(--ds-white)] border-t border-[var(--ds-gray-200)] grid grid-cols-2 gap-2.5 shrink-0">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setCurrencyModalOpen(false);
+                    setMobileMenuOpen(true);
+                  }}
+                  className="min-h-[2.75rem]"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setCurrency(draftCurrency);
+                    trackClarityEvent('header_currency_change');
+                    setCurrencyModalOpen(false);
+                  }}
+                  className="min-h-[2.75rem]"
+                >
+                  Guardar cambios
+                </Button>
+              </div>
+            </div>
+          </SearchLayerShell>
+        </div>
 
         {/* Mobile & Tablet Horizontal Product Strip inside Navbar (<= 950px):
           Posicionada fuera del flujo (top-full) para que al ocultarse (-translate-y-full detrás del Top Bar)
@@ -821,6 +870,10 @@ export const Header: React.FC = () => {
         </nav>
       </header>
       <div className="h-14 shrink-0 desk:hidden" aria-hidden="true" />
+      <SupportChannelModal
+        channel={activeSupportChannel}
+        onClose={() => setActiveSupportChannel(null)}
+      />
     </>
   );
 };

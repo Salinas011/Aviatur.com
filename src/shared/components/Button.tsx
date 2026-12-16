@@ -23,10 +23,10 @@ export const Button: React.FC<ButtonProps> = ({
     'inline-flex items-center justify-center gap-1.5 font-medium rounded-full transition-all select-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
   const sizeStyles: Record<ButtonSize, string> = {
-    xs: 'px-3.5 py-2 text-xs leading-[1.4] min-h-[2.75rem] tablet:min-h-[2.25rem]',
-    sm: 'px-5 py-2.5 text-sm min-h-[2.75rem] tablet:min-h-[2.5rem]',
-    lg: 'px-6 py-3 text-base min-h-[2.75rem]',
-    xl: 'px-8 py-3.5 text-base min-h-[3rem]',
+    xs: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-3.5 tablet:py-2 tablet:text-xs tablet:min-h-[2.25rem]',
+    sm: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:min-h-[2.5rem]',
+    lg: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-6 tablet:py-3 tablet:text-base',
+    xl: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-8 tablet:py-3.5 tablet:text-base tablet:min-h-[3rem]',
   };
 
   const variantStyles: Record<ButtonVariant, string> = {

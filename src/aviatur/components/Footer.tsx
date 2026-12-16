@@ -282,7 +282,7 @@ export const Footer: React.FC = () => {
                 variant="secondary"
                 size="sm"
                 onClick={handleOpenNewsletter}
-                className="px-6"
+                className="tablet:px-6"
               >
                 Suscribirme
               </Button>
@@ -587,7 +587,7 @@ export const Footer: React.FC = () => {
                 )}
 
                 <div className="flex justify-center pt-1">
-                  <Button type="submit" variant="primary" size="lg" className="px-10">
+                  <Button type="submit" variant="primary" size="lg" className="tablet:px-10">
                     Suscribirme
                   </Button>
                 </div>
