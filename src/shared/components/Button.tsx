@@ -20,13 +20,13 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center gap-1.5 font-medium rounded-full transition-all select-none focus-visible:outline-2 focus-visible:outline-offset-2';
+    'inline-flex items-center justify-center gap-1 font-medium rounded-full transition-all select-none focus-visible:outline-2 focus-visible:outline-offset-2';
 
   const sizeStyles: Record<ButtonSize, string> = {
     xs: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-3.5 tablet:py-2 tablet:text-xs tablet:min-h-[2.25rem]',
     sm: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:min-h-[2.5rem]',
     lg: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-6 tablet:py-3 tablet:text-base',
-    xl: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-8 tablet:py-3.5 tablet:text-base tablet:min-h-[3rem]',
+    xl: 'px-5 py-2.5 text-sm leading-[1.4] min-h-[2.75rem] tablet:px-8 tablet:py-3.5 tablet:text-lg tablet:min-h-[3rem]',
   };
 
   const variantStyles: Record<ButtonVariant, string> = {
@@ -35,10 +35,10 @@ export const Button: React.FC<ButtonProps> = ({
       : 'bg-[var(--ds-action)] hover:bg-[var(--ds-action-hover)] text-[var(--ds-white)] shadow-sm cursor-pointer active:scale-[0.98]',
     secondary: disabled
       ? 'bg-[var(--ds-gray-200)] text-[var(--ds-gray-700)] cursor-not-allowed'
-      : 'bg-[var(--ds-white)] text-[var(--ds-secondary)] shadow-[var(--ds-shadow-lg)] hover:bg-[var(--ds-surface)] focus-visible:outline-[var(--ds-primary)] cursor-pointer active:scale-[0.98]',
+      : 'bg-[var(--ds-white)] text-[var(--ds-secondary)] shadow-[var(--ds-shadow-lg)] hover:shadow-[0_0_10px_3px_rgba(0,94,192,0.21)] focus-visible:outline-[var(--ds-primary)] cursor-pointer active:scale-[0.98]',
     stroke: disabled
       ? 'border border-[var(--ds-gray-300)] text-[var(--ds-gray-700)] cursor-not-allowed'
-      : 'bg-[var(--ds-white)] border border-[var(--ds-gray-300)] text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] hover:border-[var(--ds-gray-500)] cursor-pointer active:scale-[0.98]',
+      : 'bg-[var(--ds-white)] border border-[var(--ds-gray-300)] text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-primary)] cursor-pointer active:scale-[0.98]',
     ghost: disabled
       ? 'text-[var(--ds-gray-700)] cursor-not-allowed'
       : 'text-[var(--ds-primary)] underline underline-offset-4 hover:bg-[var(--ds-primary-25)] cursor-pointer',
