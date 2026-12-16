@@ -260,7 +260,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
             <div
               data-popover-owner="origin"
               onClick={() => {
-                setLocationQuery('');
+                setLocationQuery(isMobileViewport ? origin : '');
                 setHighlightedIdx(-1);
                 setOpenPopover('origin');
                 if (!isMobileViewport) originInputRef.current?.focus();
@@ -353,7 +353,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
             <div
               data-popover-owner="destination"
               onClick={() => {
-                setLocationQuery('');
+                setLocationQuery(isMobileViewport ? destination : '');
                 setHighlightedIdx(-1);
                 setOpenPopover('destination');
                 if (!isMobileViewport) destInputRef.current?.focus();

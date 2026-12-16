@@ -185,7 +185,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
           <div
             data-popover-owner="pickup"
             onClick={() => {
-              setLocationQuery('');
+              setLocationQuery(isMobileViewport ? pickupLocation : '');
               setOpenPopover('pickup');
               if (!isMobileViewport) pickupRef.current?.focus();
             }}
@@ -261,7 +261,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
             <div
               data-popover-owner="dropoff"
               onClick={() => {
-                setLocationQuery('');
+                setLocationQuery(isMobileViewport ? dropoffLocation : '');
                 setOpenPopover('dropoff');
                 if (!isMobileViewport) dropoffRef.current?.focus();
               }}

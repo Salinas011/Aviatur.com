@@ -182,11 +182,15 @@ export const PackageSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fal
               maxHeightClass="tablet:max-h-[340px]"
               onClose={() => setOpenDropdown(false)}
             >
-              <div className="tablet:hidden mb-3">
+              <div className="desk:hidden mb-3">
                 <InputField
                   type="text"
                   label="Destino o interés"
                   value={query}
+                  onFocus={(e) => {
+                    const el = e.currentTarget;
+                    window.requestAnimationFrame(() => el.select());
+                  }}
                   onChange={(e) => {
                     setQuery(e.target.value);
                     clearValidation();
