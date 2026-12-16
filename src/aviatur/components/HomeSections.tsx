@@ -8,7 +8,9 @@ import { ScrollReveal } from '@shared/components/ScrollReveal';
 import { CardBrandBadge } from '@shared/components/CardBrandBadge';
 import { PartnerAirlineLogo } from '@products/vuelos/components/availability/AirlineLogo';
 import { AviChatWidget } from './AviChatWidget';
-import { SupportChannelsWidget } from './SupportChannelsWidget';
+import {
+  SupportChannelsWidget,
+} from './SupportChannelsWidget';
 import { trackClarityEvent } from '@shared/utils/clarity';
 import { Star } from 'lucide-react';
 import {
@@ -532,7 +534,7 @@ export const HomeSections: React.FC = () => {
                   Vuelos baratos
                 </h2>
                 <p className={SECTION_SUBTITLE_CLASS}>
-                  Tarifas ida y vuelta sujetas a disponibilidad desde distintas ciudades.
+                  Tarifas ida y vuelta en rutas nacionales e internacionales, sujetas a disponibilidad.
                 </p>
               </div>
 
@@ -675,7 +677,7 @@ export const HomeSections: React.FC = () => {
             <div className="grid grid-cols-1 tablet:grid-cols-2 gap-5">
               {/* Banner A: San Andrés Todo Incluido */}
               <ScrollReveal>
-                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-end p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
+                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
                   <img
                     src="/assets/home/san-andres.jpg"
                     alt="Playa de arena blanca y mar de siete colores en San Andrés"
@@ -684,7 +686,17 @@ export const HomeSections: React.FC = () => {
                   />
                   <div aria-hidden="true" className="avia-banner-scrim-card absolute inset-0" />
 
+                  <div className="relative z-10 self-start">
+                    <PartnerAirlineLogo
+                      code="LATAM"
+                      className="brightness-0 invert drop-shadow-xs"
+                    />
+                  </div>
+
                   <div className="relative z-10 space-y-1.5">
+                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)] border border-[var(--ds-white)]/30">
+                      Hasta 20 % de dto.
+                    </span>
                     <h3 className="text-xl tablet:text-2xl font-bold leading-snug text-[var(--ds-white)]">
                       San Andrés frente al mar
                     </h3>
@@ -693,9 +705,14 @@ export const HomeSections: React.FC = () => {
                     </p>
                     <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <span className="block text-xs leading-[1.4] text-[var(--ds-white)]/90">
-                          Desde · por persona
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/90">
+                            Desde · por persona
+                          </span>
+                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/75 line-through avia-tabular">
+                            {formatCurrency(2096000, currency)}
+                          </span>
+                        </div>
                         <span
                           key={currency}
                           className="text-xl tablet:text-2xl font-extrabold text-[var(--ds-white)] avia-tabular block leading-tight animate-fade-in"
@@ -719,7 +736,7 @@ export const HomeSections: React.FC = () => {
 
               {/* Banner B: Riviera Maya / Cancún */}
               <ScrollReveal delayMs={80}>
-                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-end p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
+                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
                   <img
                     src="https://images.unsplash.com/photo-1510097467424-192d713fd8b2?auto=format&fit=crop&w=1000&q=80"
                     alt="Costa caribeña con palmeras en Riviera Maya"
@@ -728,7 +745,17 @@ export const HomeSections: React.FC = () => {
                   />
                   <div aria-hidden="true" className="avia-banner-scrim-card absolute inset-0" />
 
+                  <div className="relative z-10 self-start">
+                    <PartnerAirlineLogo
+                      code="COPA"
+                      className="brightness-0 invert drop-shadow-xs"
+                    />
+                  </div>
+
                   <div className="relative z-10 space-y-1.5">
+                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)] border border-[var(--ds-white)]/30">
+                      Hasta 25 % de dto.
+                    </span>
                     <h3 className="text-xl tablet:text-2xl font-bold leading-snug text-[var(--ds-white)]">
                       Riviera Maya · Resort 5 estrellas
                     </h3>
@@ -737,9 +764,14 @@ export const HomeSections: React.FC = () => {
                     </p>
                     <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <span className="block text-xs leading-[1.4] text-[var(--ds-white)]/90">
-                          Desde · por persona
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/90">
+                            Desde · por persona
+                          </span>
+                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/75 line-through avia-tabular">
+                            {formatCurrency(4097000, currency)}
+                          </span>
+                        </div>
                         <span
                           key={currency}
                           className="text-xl tablet:text-2xl font-extrabold text-[var(--ds-white)] avia-tabular block leading-tight animate-fade-in"
@@ -804,17 +836,24 @@ export const HomeSections: React.FC = () => {
 
                   <div className="p-4 flex-1 w-full min-w-0 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5 min-w-0">
-                      <div
-                        className="flex items-center gap-0.5"
-                        aria-label={`Categoría ${hotel.stars} estrellas`}
-                      >
-                        {Array.from({ length: hotel.stars }).map((_, starIdx) => (
-                          <Star
-                            key={starIdx}
-                            className="w-3.5 h-3.5 fill-[var(--ds-alert)] text-[var(--ds-alert)] shrink-0"
-                            aria-hidden="true"
-                          />
-                        ))}
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className="flex items-center gap-0.5"
+                          aria-label={`Categoría ${hotel.stars} estrellas`}
+                        >
+                          {Array.from({ length: hotel.stars }).map((_, starIdx) => (
+                            <Star
+                              key={starIdx}
+                              className="w-3.5 h-3.5 fill-[var(--ds-alert)] text-[var(--ds-alert)] shrink-0"
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        {hotel.discountPercent ? (
+                          <span className="inline-flex items-center rounded-full bg-[var(--ds-destructive-50)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-destructive)] border border-[var(--ds-destructive)]/15 shrink-0">
+                            Hasta {hotel.discountPercent} % de dto.
+                          </span>
+                        ) : null}
                       </div>
                       <h3 className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)] leading-snug line-clamp-2 [overflow-wrap:anywhere]">
                         {hotel.name}
@@ -837,7 +876,14 @@ export const HomeSections: React.FC = () => {
                     </div>
 
                     <div className="pt-3 border-t border-[var(--ds-gray-200)] text-left">
-                      <span className="block text-xs leading-[1.4] text-[var(--ds-gray-800)]">Desde</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs leading-[1.4] text-[var(--ds-gray-800)]">Desde</span>
+                        {hotel.originalPriceCOP ? (
+                          <span className="text-xs leading-[1.4] text-[var(--ds-gray-600)] line-through avia-tabular">
+                            {formatCurrency(hotel.originalPriceCOP, currency)}
+                          </span>
+                        ) : null}
+                      </div>
                       <div className="flex items-baseline justify-start gap-1">
                         <span
                           key={currency}
