@@ -562,7 +562,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
               <div
                 role="listbox"
                 aria-label="Seleccionar modalidad de pago"
-                className="absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-[205px] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
+                className="absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-[205px] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 space-y-1 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
               >
                 {PAYMENT_MODE_OPTIONS.map((opt) => {
                   const active = paymentMode === opt.value;
@@ -1206,7 +1206,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   <div
                     role="listbox"
                     aria-label="Seleccionar categoría de estrellas"
-                    className="absolute left-0 top-[calc(100%+0.375rem)] z-50 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
+                    className="absolute left-0 top-[calc(100%+0.375rem)] z-50 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 space-y-1 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
                   >
                     {STAR_FILTER_OPTIONS.map((opt) => {
                       const active = starsFilter === opt.value;

@@ -405,7 +405,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   maxHeightClass="tablet:max-h-[340px]"
                   onClose={() => setOpenPopover(null)}
                 >
-                  <div role="listbox" aria-label={`Seleccionar horario vuelo ${idx + 1}`} className="space-y-0.5">
+                  <div role="listbox" aria-label={`Seleccionar horario vuelo ${idx + 1}`} className="space-y-1">
                     {FLIGHT_TIME_SLOTS.map((slot) => {
                       const active = currentLegTime === slot.id;
                       return (

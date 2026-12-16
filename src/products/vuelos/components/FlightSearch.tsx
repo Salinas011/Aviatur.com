@@ -649,7 +649,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   <div
                     role="listbox"
                     aria-label="Seleccionar tipo de trayecto"
-                    className="absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-[205px] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
+                    className="absolute left-0 top-[calc(100%+0.375rem)] z-50 min-w-[205px] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 space-y-1 shadow-[var(--ds-shadow-lg)] animate-dropdown-in"
                   >
                     {TRIP_TYPE_OPTIONS.map((opt) => {
                       const active = tripType === opt.value;
@@ -1267,7 +1267,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                           role="listbox"
                           aria-label={filterCtrl.listboxLabel}
                           aria-multiselectable={filterCtrl.multiple || undefined}
-                          className={`absolute ${filterCtrl.key === 'stops' ? 'right-0 tablet:left-0 tablet:right-auto' : 'left-0'} top-[calc(100%+0.375rem)] z-50 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 shadow-[var(--ds-shadow-lg)] animate-dropdown-in`}
+                          className={`absolute ${filterCtrl.key === 'stops' ? 'right-0 tablet:left-0 tablet:right-auto' : 'left-0'} top-[calc(100%+0.375rem)] z-50 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] p-1.5 space-y-1 shadow-[var(--ds-shadow-lg)] animate-dropdown-in`}
                         >
                           {filterCtrl.options.map((opt) => {
                             const active = filterCtrl.multiple
@@ -1496,7 +1496,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                               <div
                                 role="listbox"
                                 aria-label={timeCtrl.label}
-                                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-60 overflow-y-auto bg-[var(--ds-white)] rounded-xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-1.5 space-y-0.5 animate-dropdown-in"
+                                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-60 overflow-y-auto bg-[var(--ds-white)] rounded-xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-1.5 space-y-1 animate-dropdown-in"
                               >
                                 {FLIGHT_TIME_SLOTS.map((slot) => {
                                   const active = timeCtrl.value === slot.id;
@@ -1614,7 +1614,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                                 role="listbox"
                                 aria-label="Aerolíneas preferidas"
                                 aria-multiselectable="true"
-                                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-56 overflow-y-auto bg-[var(--ds-white)] rounded-xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-1.5 space-y-0.5 animate-dropdown-in"
+                                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-56 overflow-y-auto bg-[var(--ds-white)] rounded-xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-1.5 space-y-1 animate-dropdown-in"
                               >
                                 {!airlineQuery.trim() && (
                                   <button
