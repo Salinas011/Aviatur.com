@@ -8,7 +8,7 @@ import { ScrollReveal } from '@shared/components/ScrollReveal';
 import { CardBrandBadge } from '@shared/components/CardBrandBadge';
 import { PartnerAirlineLogo } from '@products/vuelos/components/availability/AirlineLogo';
 import { AviChatWidget } from './AviChatWidget';
-import { getBrandConfig } from '@shared/config/brand';
+import { SupportChannelsWidget } from './SupportChannelsWidget';
 import { trackClarityEvent } from '@shared/utils/clarity';
 import { Star } from 'lucide-react';
 import {
@@ -238,11 +238,7 @@ export const HomeSections: React.FC = () => {
     performHotelSearch,
     recentSearches,
     removeRecentSearch,
-    navigateTo,
-    showToast,
-    currentRoute,
   } = useApp();
-  const brand = getBrandConfig(currentRoute);
 
   // Flight deals state
   const selectedOrigin = DEFAULT_ORIGIN;
@@ -256,7 +252,6 @@ export const HomeSections: React.FC = () => {
   const [helpOpen, setHelpOpen] = useState(false);
   const [removingRecentIdx, setRemovingRecentIdx] = useState<number | null>(null);
   const removeRecentTimerRef = useRef<number | null>(null);
-  const helpRef = useRef<HTMLDivElement>(null);
   const [recentTrackRef, recentCarousel] = useCarouselTrack(`${recentSearches.length}`);
   const [flightsTrackRef, flightsCarousel] = useCarouselTrack(`${flightScope}-${isLoadingFlights}`);
   const [hotelsTrackRef, hotelsCarousel] = useCarouselTrack(`${HOTEL_DEALS.length}`);
@@ -278,23 +273,6 @@ export const HomeSections: React.FC = () => {
       removeRecentTimerRef.current = null;
     }, 240);
   };
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (helpRef.current && !helpRef.current.contains(e.target as Node)) {
-        setHelpOpen(false);
-      }
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setHelpOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEsc);
-    };
-  }, []);
 
   const handleFlightScopeChange = (nextScope: 'Nacionales' | 'Internacionales') => {
     if (nextScope === flightScope) return;
@@ -487,7 +465,7 @@ export const HomeSections: React.FC = () => {
           aria-label="Campaña promocional de temporada"
         >
           <ScrollReveal>
-            <article className="relative rounded-2xl overflow-hidden min-h-[220px] tablet:min-h-[235px] flex items-end p-6 tablet:p-9 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
+            <article className="relative rounded-2xl overflow-hidden min-h-[220px] tablet:min-h-[235px] flex flex-col justify-between gap-6 p-6 tablet:p-9 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
               <img
                 src="/assets/hoteles-home/banner-2.png"
                 alt="Calles coloniales y cúpula histórica en Cartagena de Indias"
@@ -496,15 +474,15 @@ export const HomeSections: React.FC = () => {
               />
               <div aria-hidden="true" className="avia-banner-scrim-wide absolute inset-0" />
 
+              <div className="relative z-10 self-start">
+                <PartnerAirlineLogo
+                  code="AVIANCA"
+                  className="brightness-0 invert drop-shadow-xs"
+                />
+              </div>
+
               <div className="relative z-10 w-full flex flex-col tablet:flex-row tablet:items-end justify-between gap-5">
-                <div className="max-w-[34rem] space-y-2">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ds-white)]/95 shadow-xs">
-                    <PartnerAirlineLogo code="AVIANCA" compact />
-                    <span aria-hidden="true" className="w-px h-3.5 bg-[var(--ds-gray-300)]" />
-                    <span className="text-xs font-semibold text-[var(--ds-secondary)]">
-                      Tarifa promocional
-                    </span>
-                  </div>
+                <div className="max-w-[34rem] space-y-1.5">
                   <h2 className="text-xl tablet:text-2xl desk:text-[28px] font-bold leading-snug text-[var(--ds-white)]">
                     Vuelos a Cartagena
                   </h2>
@@ -1019,82 +997,7 @@ export const HomeSections: React.FC = () => {
           <AviChatWidget />
         </div>
 
-        <div ref={helpRef} className="hidden desk:block relative">
-          {helpOpen && (
-            <div
-              role="dialog"
-              aria-label="Opciones rápidas de ayuda"
-              className="absolute bottom-[calc(100%+0.625rem)] right-0 z-40 w-72 bg-white rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-4 space-y-2.5 animate-scale-in"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--ds-gray-200)]">
-                <p className="text-xs font-bold text-[var(--ds-secondary)]">¿En qué podemos ayudarle?</p>
-                <button
-                  type="button"
-                  onClick={() => setHelpOpen(false)}
-                  aria-label="Cerrar panel de ayuda"
-                  className="w-8 h-8 rounded-full hover:bg-[var(--ds-surface)] flex items-center justify-center text-[var(--ds-gray-800)] cursor-pointer"
-                >
-                  <FundamentalsIcon name="close" className="w-4 h-4" />
-                </button>
-              </div>
-
-              <Button
-                type="button"
-                variant="stroke"
-                size="xs"
-                fullWidth
-                onClick={() => {
-                  setHelpOpen(false);
-                  showToast(brand.whatsappToastTitle, 'Un asesor atenderá su solicitud en instantes.', 'info');
-                }}
-                className="justify-start px-3 min-h-[2.75rem] font-bold"
-              >
-                <FundamentalsIcon name="whatsapp" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                <span>{brand.whatsappLabel}</span>
-              </Button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setHelpOpen(false);
-                  navigateTo('dashboard/mis-reservas');
-                }}
-                className="w-full flex items-center gap-2.5 px-3 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-xs font-semibold cursor-pointer transition-colors"
-              >
-                <FundamentalsIcon name="confirmation_number" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                <span>Ver Mis reservas y facturación</span>
-              </button>
-
-              <a
-                href={brand.supportPhoneHref}
-                className="w-full flex items-center gap-2.5 px-3 min-h-[2.75rem] rounded-xl bg-[var(--ds-surface)] hover:bg-[var(--ds-primary-50)] text-[var(--ds-secondary)] text-xs font-semibold transition-colors avia-tabular"
-              >
-                <FundamentalsIcon name="call" className="w-4 h-4 text-[var(--ds-primary)] shrink-0" />
-                <span>{brand.supportPhoneDisplay}</span>
-              </a>
-            </div>
-          )}
-
-          <button
-            type="button"
-            aria-expanded={helpOpen}
-            aria-haspopup="dialog"
-            aria-label="¿Necesita ayuda?"
-            onClick={() => {
-              setHelpOpen((prev) => !prev);
-              trackClarityEvent('home_help_popover_toggle');
-            }}
-            className="flex items-center gap-2 bg-white border border-[var(--color-avia-border)] shadow-md hover:shadow-lg rounded-full p-1.5 tablet:pl-2 tablet:pr-4 min-h-[2.75rem] text-xs font-bold text-[var(--ds-secondary)] transition-all cursor-pointer active:scale-[0.97]"
-          >
-            <span
-              aria-hidden="true"
-              className="w-8 h-8 rounded-full bg-[var(--ds-primary)] text-white flex items-center justify-center shrink-0"
-            >
-              <FundamentalsIcon name="chat" className="w-4 h-4" />
-            </span>
-            <span className="hidden tablet:inline">¿Necesita ayuda?</span>
-          </button>
-        </div>
+        <SupportChannelsWidget open={helpOpen} onOpenChange={setHelpOpen} />
       </div>
     </div>
   );
