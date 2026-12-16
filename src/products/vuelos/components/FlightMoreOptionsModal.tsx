@@ -49,6 +49,7 @@ export const FlightMoreOptionsModal: React.FC<FlightMoreOptionsModalProps> = ({
   const airlinesRef = useRef<HTMLDivElement>(null);
 
   const isReturnDisabled = tripType === 'oneWay';
+  const isMultiCity = tripType === 'multiCity';
 
   useEffect(() => {
     if (!openSection) return;
@@ -99,8 +100,9 @@ export const FlightMoreOptionsModal: React.FC<FlightMoreOptionsModalProps> = ({
   const airlinesSummary = formatAirlinesSummary(selectedAirlines);
 
   const hasAnyActiveFilter =
-    departureTimePref !== 'Sin preferencia' ||
-    (!isReturnDisabled && returnTimePref !== 'Sin preferencia') ||
+    (!isMultiCity &&
+      (departureTimePref !== 'Sin preferencia' ||
+        (!isReturnDisabled && returnTimePref !== 'Sin preferencia'))) ||
     selectedAirlines.length > 0;
 
   const renderInputTrigger = ({
@@ -270,30 +272,34 @@ export const FlightMoreOptionsModal: React.FC<FlightMoreOptionsModalProps> = ({
 
   return (
     <div className="flex-1 flex flex-col gap-3">
-      {/* 1. Horario de salida */}
-      <div ref={departureRef} className="relative">
-        {renderInputTrigger({
-          section: 'departure',
-          label: 'Horario de salida',
-          value: formatFlightTimeSummary(departureTimePref),
-          icon: 'schedule',
-          isActiveValue: departureTimePref !== 'Sin preferencia',
-        })}
-        {openSection === 'departure' && renderTimeDropdown(departureTimePref, onChangeDepartureTime)}
-      </div>
+      {!isMultiCity && (
+        <>
+          {/* 1. Horario de salida */}
+          <div ref={departureRef} className="relative">
+            {renderInputTrigger({
+              section: 'departure',
+              label: 'Horario de salida',
+              value: formatFlightTimeSummary(departureTimePref),
+              icon: 'schedule',
+              isActiveValue: departureTimePref !== 'Sin preferencia',
+            })}
+            {openSection === 'departure' && renderTimeDropdown(departureTimePref, onChangeDepartureTime)}
+          </div>
 
-      {/* 2. Horario de regreso */}
-      <div ref={returnRef} className="relative">
-        {renderInputTrigger({
-          section: 'return',
-          label: 'Horario de regreso',
-          value: isReturnDisabled ? 'No aplica en solo ida' : formatFlightTimeSummary(returnTimePref),
-          icon: 'schedule',
-          isActiveValue: !isReturnDisabled && returnTimePref !== 'Sin preferencia',
-          disabled: isReturnDisabled,
-        })}
-        {!isReturnDisabled && openSection === 'return' && renderTimeDropdown(returnTimePref, onChangeReturnTime)}
-      </div>
+          {/* 2. Horario de regreso */}
+          <div ref={returnRef} className="relative">
+            {renderInputTrigger({
+              section: 'return',
+              label: 'Horario de regreso',
+              value: isReturnDisabled ? 'No aplica en solo ida' : formatFlightTimeSummary(returnTimePref),
+              icon: 'schedule',
+              isActiveValue: !isReturnDisabled && returnTimePref !== 'Sin preferencia',
+              disabled: isReturnDisabled,
+            })}
+            {!isReturnDisabled && openSection === 'return' && renderTimeDropdown(returnTimePref, onChangeReturnTime)}
+          </div>
+        </>
+      )}
 
       {/* 3. Aerolíneas preferidas (buscador directo tipo combobox) */}
       <div ref={airlinesRef} className="relative">

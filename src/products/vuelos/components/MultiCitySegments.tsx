@@ -5,6 +5,12 @@ import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
 import { InputField } from '@shared/components/InputField';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
+import { trackClarityEvent } from '@shared/utils/clarity';
+import {
+  FLIGHT_HOURS_24,
+  FLIGHT_TIME_SLOTS,
+  formatFlightTimeSummary,
+} from '../data/flightMoreOptions';
 import { FlightLocationAutocomplete } from './FlightLocationAutocomplete';
 
 export interface MultiCityLeg {
@@ -12,6 +18,7 @@ export interface MultiCityLeg {
   origin: string;
   destination: string;
   date: string;
+  timePref?: string;
 }
 
 export const MAX_MULTI_CITY_LEGS = 6;
@@ -59,9 +66,12 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
         const originKey = `leg-${idx}-origin`;
         const destKey = `leg-${idx}-dest`;
         const dateKey = `leg-${idx}-date`;
+        const timeKey = `leg-${idx}-time`;
         const originOpen = openPopover === originKey;
         const destOpen = openPopover === destKey;
         const dateOpen = openPopover === dateKey;
+        const timeOpen = openPopover === timeKey;
+        const currentLegTime = leg.timePref || 'Sin preferencia';
         const minLegDate = idx > 0 && legs[idx - 1].date ? legs[idx - 1].date : minBaseDate;
 
         return (
@@ -84,10 +94,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
               )}
             </div>
 
-            {/* Tarjeta unificada en Mobile; 1 fila horizontal en Tablet y Desktop */}
-            <div className="rounded-[var(--ds-radius-8)] tablet:rounded-none border border-[var(--color-avia-border)] tablet:border-0 bg-[var(--ds-white)] tablet:bg-transparent grid grid-cols-1 tablet:grid-cols-[1fr_1fr_0.75fr] desk:grid-cols-[1fr_1fr_0.85fr] tablet:gap-2.5 desk:gap-1.5">
+            {/* Tarjeta unificada en Phone y Tablet (<= 950px); 1 fila horizontal en Desktop (951px+) */}
+            <div className="rounded-[var(--ds-radius-8)] desk:rounded-none border border-[var(--color-avia-border)] desk:border-0 bg-[var(--ds-white)] desk:bg-transparent grid grid-cols-1 desk:grid-cols-[1fr_1fr_0.8fr_0.8fr] desk:gap-1.5">
               {/* Origen + Swap + Destino */}
-              <div className="relative grid grid-cols-1 tablet:grid-cols-2 tablet:col-span-2 gap-0 tablet:gap-2.5 desk:gap-1.5">
+              <div className="relative grid grid-cols-1 desk:grid-cols-2 desk:col-span-2 gap-0 desk:gap-1.5">
                 {/* Origen */}
                 <div
                   data-popover-owner={originKey}
@@ -98,10 +108,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     }
                     setOpenPopover(originKey);
                   }}
-                  className={`group relative rounded-t-[var(--ds-radius-8)] tablet:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] tablet:border bg-[var(--ds-white)] px-3 pr-14 tablet:pl-2.5 tablet:pr-5 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${
+                  className={`group relative rounded-t-[var(--ds-radius-8)] desk:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     originOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 tablet:border-[var(--ds-secondary)] tablet:ring-[var(--ds-secondary)]/15'
-                      : 'tablet:border-[var(--color-avia-border)] tablet:hover:border-[var(--ds-gray-700)]'
+                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
+                      : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
                   }`}
                 >
                   <InputField
@@ -188,11 +198,11 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   type="button"
                   onClick={() => onSwapLeg(idx)}
                   aria-label={`Intercambiar origen y destino del vuelo ${idx + 1}`}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 tablet:right-auto tablet:left-1/2 tablet:-translate-x-1/2 w-11 h-11 tablet:w-8 tablet:h-8 desk:w-7 desk:h-7 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] shadow-xs flex items-center justify-center text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-primary)] active:scale-95 transition-all cursor-pointer z-40"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 desk:right-auto desk:left-1/2 desk:-translate-x-1/2 w-11 h-11 desk:w-7 desk:h-7 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] shadow-xs flex items-center justify-center text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-primary)] active:scale-95 transition-all cursor-pointer z-40"
                 >
                   <FundamentalsIcon
                     name="compare_arrows"
-                    className="w-4 h-4 rotate-90 tablet:rotate-0"
+                    className="w-4 h-4 rotate-90 desk:rotate-0"
                   />
                 </button>
 
@@ -206,10 +216,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     }
                     setOpenPopover(destKey);
                   }}
-                  className={`group relative rounded-none tablet:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] tablet:border bg-[var(--ds-white)] px-3 pr-14 tablet:px-2.5 desk:px-2 wide:px-2.5 tablet:pl-5 desk:pl-4 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${
+                  className={`group relative rounded-none desk:rounded-[var(--ds-radius-8)] border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:px-2 wide:px-2.5 desk:pl-4 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     destOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 tablet:border-[var(--ds-secondary)] tablet:ring-[var(--ds-secondary)]/15'
-                      : 'tablet:border-[var(--color-avia-border)] tablet:hover:border-[var(--ds-gray-700)]'
+                      ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
+                      : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
                   }`}
                 >
                   <InputField
@@ -295,10 +305,10 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
               {/* Fecha de salida del tramo */}
               <div
                 data-popover-owner={dateKey}
-                className={`group relative rounded-b-[var(--ds-radius-8)] tablet:rounded-[var(--ds-radius-8)] border-0 tablet:border bg-[var(--ds-white)] px-3 tablet:px-2.5 desk:px-2 wide:px-2.5 py-2 tablet:py-1.5 min-h-[3.5rem] tablet:h-[3.5rem] flex items-center transition-colors ${
+                className={`group relative border-b border-[var(--ds-gray-200)] desk:rounded-[var(--ds-radius-8)] desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
                   dateOpen
-                    ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 tablet:border-[var(--ds-secondary)] tablet:ring-[var(--ds-secondary)]/15'
-                    : 'tablet:border-[var(--color-avia-border)] tablet:hover:border-[var(--ds-gray-700)]'
+                    ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
+                    : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
                 }`}
               >
                 <button
@@ -307,7 +317,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   aria-haspopup="dialog"
                   aria-label={`Fecha de salida vuelo ${idx + 1}: ${formatShortDate(leg.date)}`}
                   onClick={() => setOpenPopover(dateOpen ? null : dateKey)}
-                  className="w-full flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 text-left cursor-pointer"
+                  className="w-full flex items-center gap-2.5 desk:gap-1.5 text-left cursor-pointer"
                 >
                   <FundamentalsIcon
                     name="calendar_month"
@@ -350,15 +360,141 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   />
                 </SearchLayerShell>
               </div>
+
+              {/* Horario preferido del tramo */}
+              <div
+                data-popover-owner={timeKey}
+                className={`group relative rounded-b-[var(--ds-radius-8)] desk:rounded-[var(--ds-radius-8)] border-0 desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
+                  timeOpen
+                    ? 'z-30 ring-2 ring-[var(--ds-secondary)]/15 desk:border-[var(--ds-secondary)] desk:ring-[var(--ds-secondary)]/15'
+                    : 'desk:border-[var(--color-avia-border)] desk:hover:border-[var(--ds-gray-700)]'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={timeOpen}
+                  aria-haspopup="dialog"
+                  aria-label={`Horario vuelo ${idx + 1}: ${formatFlightTimeSummary(currentLegTime)}`}
+                  onClick={() => setOpenPopover(timeOpen ? null : timeKey)}
+                  className="w-full flex items-center gap-2.5 desk:gap-1.5 text-left cursor-pointer"
+                >
+                  <FundamentalsIcon
+                    name="schedule"
+                    className="w-5 h-5 desk:w-4 desk:h-4 wide:w-5 wide:h-5 shrink-0 text-[var(--ds-secondary)] transition-colors"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${
+                        timeOpen ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'
+                      }`}
+                    >
+                      Horario
+                    </span>
+                    <span className="block text-sm font-normal text-[var(--ds-secondary)] truncate avia-tabular">
+                      {formatFlightTimeSummary(currentLegTime)}
+                    </span>
+                  </div>
+                </button>
+
+                <SearchLayerShell
+                  open={timeOpen}
+                  isMobileViewport={isMobileViewport}
+                  title={`Horario · Vuelo ${idx + 1}`}
+                  align="right"
+                  widthClass="tablet:w-[300px]"
+                  maxHeightClass="tablet:max-h-[340px]"
+                  onClose={() => setOpenPopover(null)}
+                >
+                  <div role="listbox" aria-label={`Seleccionar horario vuelo ${idx + 1}`} className="space-y-0.5">
+                    {FLIGHT_TIME_SLOTS.map((slot) => {
+                      const active = currentLegTime === slot.id;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            onUpdateLeg(idx, { timePref: slot.id });
+                            trackClarityEvent('home_flight_time_pref_change');
+                            setOpenPopover(null);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.75rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                              : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {slot.label}
+                            <span className="ml-1.5 text-xs text-[var(--ds-gray-700)] font-normal">
+                              ({slot.detail})
+                            </span>
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`w-4 h-4 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
+                              active
+                                ? 'border-[var(--ds-primary)] bg-[var(--ds-primary)]'
+                                : 'border-[var(--ds-gray-400)] bg-[var(--ds-white)]'
+                            }`}
+                          >
+                            {active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--ds-white)]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <div className="my-1 border-t border-[var(--ds-gray-200)]" aria-hidden="true" />
+                    <p className="px-3 py-1 text-xs font-semibold text-[var(--ds-gray-700)]">
+                      Hora específica (24 horas)
+                    </p>
+
+                    {FLIGHT_HOURS_24.map((hour) => {
+                      const active = currentLegTime === hour;
+                      return (
+                        <button
+                          key={hour}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            onUpdateLeg(idx, { timePref: hour });
+                            trackClarityEvent('home_flight_time_pref_change');
+                            setOpenPopover(null);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.5rem] rounded-lg text-sm text-left transition-colors cursor-pointer avia-tabular ${
+                            active
+                              ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                              : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                          }`}
+                        >
+                          <span>{hour}</span>
+                          <span
+                            aria-hidden="true"
+                            className={`w-4 h-4 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
+                              active
+                                ? 'border-[var(--ds-primary)] bg-[var(--ds-primary)]'
+                                : 'border-[var(--ds-gray-400)] bg-[var(--ds-white)]'
+                            }`}
+                          >
+                            {active && <span className="w-1.5 h-1.5 rounded-full bg-[var(--ds-white)]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </SearchLayerShell>
+              </div>
             </div>
           </div>
         );
       })}
 
       {/* Acciones de Multidestino:
-          - Mobile: + Añadir otro vuelo arriba a todo el ancho (Buscar vuelos va al pie del formulario)
-          - Tablet / Desktop (721px+): + Añadir otro vuelo a la izquierda y Buscar vuelos a la derecha */}
-      <div className="flex flex-col tablet:flex-row tablet:items-center tablet:justify-between gap-2.5 pt-0.5">
+          - Phone & Tablet (<= 950px): + Añadir otro vuelo arriba a todo el ancho (Buscar vuelos va al pie del formulario)
+          - Desktop (951px+): + Añadir otro vuelo a la izquierda y Buscar vuelos a la derecha */}
+      <div className="flex flex-col desk:flex-row desk:items-center desk:justify-between gap-2.5 pt-0.5">
         <div className="flex items-center">
           {legs.length < MAX_MULTI_CITY_LEGS && (
             <Button
@@ -366,7 +502,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
               variant="secondary"
               size="sm"
               onClick={onAddLeg}
-              className="w-full tablet:w-auto min-h-[2.75rem] tablet:min-h-[3rem] px-5 rounded-[var(--ds-radius-8)] whitespace-nowrap shrink-0"
+              className="w-full desk:w-auto min-h-[2.75rem] desk:min-h-[3rem] px-5 rounded-[var(--ds-radius-8)] whitespace-nowrap shrink-0"
             >
               <FundamentalsIcon name="add" className="w-4 h-4" />
               <span>Añadir otro vuelo</span>
@@ -374,7 +510,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
           )}
         </div>
 
-        <div className="hidden tablet:flex shrink-0">
+        <div className="hidden desk:flex shrink-0">
           <Button
             type="submit"
             variant="primary"

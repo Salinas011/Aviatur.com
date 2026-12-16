@@ -194,7 +194,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
   const destInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 720px)');
+    const mq = window.matchMedia('(max-width: 950px)');
     const syncViewport = () => setIsMobileViewport(mq.matches);
     syncViewport();
     mq.addEventListener('change', syncViewport);

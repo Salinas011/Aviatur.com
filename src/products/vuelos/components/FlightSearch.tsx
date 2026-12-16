@@ -161,7 +161,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
   const destInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 720px)');
+    const mq = window.matchMedia('(max-width: 950px)');
     const syncViewport = () => setIsMobileViewport(mq.matches);
     syncViewport();
     mq.addEventListener('change', syncViewport);
@@ -318,8 +318,11 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
           stopsFilter: stopsFilter !== 'Escalas' ? stopsFilter : undefined,
           baggageFilter: baggageFilter !== 'Equipaje' ? baggageFilter : undefined,
           airlineFilter: airlineFilter !== 'Preferencia aerolínea' ? airlineFilter : undefined,
-          departureTimePref: departureTimePref !== 'Sin preferencia' ? departureTimePref : undefined,
-          returnTimePref: returnTimePref !== 'Sin preferencia' ? returnTimePref : undefined,
+          departureTimePref:
+            multiLegs[0]?.timePref && multiLegs[0].timePref !== 'Sin preferencia'
+              ? multiLegs[0].timePref
+              : undefined,
+          returnTimePref: undefined,
           negotiatedFares: negotiatedFares || undefined,
           withoutTaxes: withoutTaxes || undefined,
         });
@@ -692,7 +695,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
         ) : (
           <div key="single-route-row" className="avia-flight-form-row relative z-20 animate-panel-switch">
             {/* Origin + Swap + Destination */}
-            <div className="avia-flight-route-pair relative grid grid-cols-1 tablet:grid-cols-2 gap-2.5 desk:gap-1.5">
+            <div className="avia-flight-route-pair relative grid grid-cols-1 tablet:grid-cols-2 gap-2.5 tablet:gap-1.5">
               {/* Origin (Whole box clickable + Clear button visible en hover/foco en desktop) */}
               <div
                 data-popover-owner="origin"
@@ -1265,8 +1268,8 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 {(() => {
                   const moreOptionsOpen = isMobileViewport ? openPopover === 'moreOptions' : showMoreOptions;
                   const activeMoreCount =
-                    (departureTimePref !== 'Sin preferencia' ? 1 : 0) +
-                    (tripType !== 'oneWay' && returnTimePref !== 'Sin preferencia' ? 1 : 0) +
+                    (tripType !== 'multiCity' && departureTimePref !== 'Sin preferencia' ? 1 : 0) +
+                    (tripType === 'roundTrip' && returnTimePref !== 'Sin preferencia' ? 1 : 0) +
                     (airlineFilter !== 'Preferencia aerolínea' ? 1 : 0);
 
                   return (
@@ -1364,8 +1367,11 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   inert={!showMoreOptions ? true : undefined}
                 >
                   <div className="avia-accordion-inner">
-                    <div className="grid grid-cols-1 tablet:grid-cols-3 gap-2.5 pt-2.5">
-                      {[
+                    <div
+                      className={`grid grid-cols-1 gap-2.5 pt-2.5 ${tripType === 'multiCity' ? 'tablet:max-w-sm' : 'tablet:grid-cols-3'
+                        }`}
+                    >
+                      {tripType !== 'multiCity' && [
                         {
                           key: 'departureTime' as const,
                           label: 'Horario de salida',
@@ -1625,11 +1631,8 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
           </div>
         </div>
 
-        {/* Mobile & Tablet CTA (en Multidestino solo Mobile porque Tablet/Desktop ya lo muestran junto a Pasajeros) */}
-        <div
-          className={`${tripType === 'multiCity' && activeVertical !== 'Autos' ? 'tablet:hidden' : 'desk:hidden'
-            } pt-1.5 tablet:pt-2.5 flex tablet:justify-center`}
-        >
+        {/* Mobile & Tablet CTA (<= 950px) */}
+        <div className="desk:hidden pt-1.5 flex justify-center">
           <Button
             type="submit"
             variant="primary"
