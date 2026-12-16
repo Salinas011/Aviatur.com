@@ -87,10 +87,16 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
     };
   }, [hasModalInput, fieldRole]);
 
+  const initialQueryRef = useRef<string | null>(null);
+  const hasEditedRef = useRef(false);
+  if (initialQueryRef.current === null) {
+    initialQueryRef.current = query;
+  } else if (query !== initialQueryRef.current) {
+    hasEditedRef.current = true;
+  }
+
   const effectiveSearchQuery = useMemo(() => {
-    const trimmedQuery = query.trim();
-    const trimmedSelected = selectedValue.trim();
-    if (trimmedQuery && trimmedQuery === trimmedSelected) {
+    if (!hasEditedRef.current && query.trim() && query.trim() === selectedValue.trim()) {
       return '';
     }
     return query;
