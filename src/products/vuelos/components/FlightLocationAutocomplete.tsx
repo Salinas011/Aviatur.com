@@ -67,16 +67,38 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
   useEffect(() => {
     if (!hasModalInput) return;
     const focusInput = () => {
-      modalInputRef.current?.focus({ preventScroll: true });
+      const input = modalInputRef.current;
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      input.select();
+      if (input.value) {
+        try {
+          input.setSelectionRange(0, input.value.length);
+        } catch {
+          // Ignore on non-selectable input types
+        }
+      }
     };
-    focusInput();
-    const timer = window.setTimeout(focusInput, 80);
-    return () => window.clearTimeout(timer);
+    const rafId = window.requestAnimationFrame(focusInput);
+    const timer = window.setTimeout(focusInput, 120);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
+    };
   }, [hasModalInput, fieldRole]);
 
+  const effectiveSearchQuery = useMemo(() => {
+    const trimmedQuery = query.trim();
+    const trimmedSelected = selectedValue.trim();
+    if (trimmedQuery && trimmedQuery === trimmedSelected) {
+      return '';
+    }
+    return query;
+  }, [query, selectedValue]);
+
   const { destinations, airports, isDefaultSuggestions, requiresMoreChars, trimmedLength } = useMemo(
-    () => searchFlightLocations(query),
-    [query]
+    () => searchFlightLocations(effectiveSearchQuery),
+    [effectiveSearchQuery]
   );
 
   const recentLocations = useMemo<FlightLocationOption[]>(() => {
@@ -138,7 +160,7 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
     <div className="space-y-3 pb-5 tablet:pb-0">
       {/* Input estándar de Fundamentals dentro de la hoja inferior */}
       {onQueryChange && (
-        <div className="tablet:hidden">
+        <div className="desk:hidden">
           <InputField
             inputRef={modalInputRef}
             type="text"
@@ -148,6 +170,10 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
             aria-autocomplete="list"
             value={query}
             isActive
+            onFocus={(e) => {
+              const el = e.currentTarget;
+              window.requestAnimationFrame(() => el.select());
+            }}
             onChange={(e) => onQueryChange(e.target.value)}
             onClear={onClear}
             clearable={Boolean(onClear)}

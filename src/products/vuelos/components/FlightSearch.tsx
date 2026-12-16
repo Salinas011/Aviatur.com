@@ -753,7 +753,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 data-popover-owner="origin"
                 onClick={() => {
                   if (openPopover !== 'origin') {
-                    setLocationQuery('');
+                    setLocationQuery(isMobileViewport ? origin : '');
                     setHighlightedOptionIdx(-1);
                   }
                   setOpenPopover('origin');
@@ -782,7 +782,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   value={origin}
                   onFocus={(e) => {
                     if (openPopover !== 'origin') {
-                      setLocationQuery('');
+                      setLocationQuery(isMobileViewport ? origin : '');
                       setHighlightedOptionIdx(-1);
                     }
                     setOpenPopover('origin');
@@ -872,7 +872,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 data-popover-owner="destination"
                 onClick={() => {
                   if (openPopover !== 'destination') {
-                    setLocationQuery('');
+                    setLocationQuery(isMobileViewport ? destination : '');
                     setHighlightedOptionIdx(-1);
                   }
                   setOpenPopover('destination');
@@ -900,7 +900,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   value={destination}
                   onFocus={(e) => {
                     if (openPopover !== 'destination') {
-                      setLocationQuery('');
+                      setLocationQuery(isMobileViewport ? destination : '');
                       setHighlightedOptionIdx(-1);
                     }
                     setOpenPopover('destination');

@@ -260,7 +260,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
             <div
               data-popover-owner="origin"
               onClick={() => {
-                setLocationQuery('');
+                setLocationQuery(isMobileViewport ? origin : '');
                 setHighlightedIdx(-1);
                 setOpenPopover('origin');
                 if (!isMobileViewport) originInputRef.current?.focus();
@@ -342,7 +342,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                 setSwapRotated((p) => !p);
               }}
               aria-label="Intercambiar origen y destino"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 tablet:left-1/2 tablet:right-auto tablet:-translate-x-1/2 w-11 h-11 tablet:w-7 tablet:h-7 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] shadow-sm flex items-center justify-center text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-primary)] cursor-pointer transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-40 tablet:left-1/2 tablet:right-auto tablet:-translate-x-1/2 w-11 h-11 tablet:w-7 tablet:h-7 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] shadow-sm flex items-center justify-center text-[var(--ds-secondary)] hover:border-[var(--ds-primary)] hover:text-[var(--ds-primary)] cursor-pointer transition-colors"
             >
               <FundamentalsIcon
                 name="compare_arrows"
@@ -353,7 +353,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
             <div
               data-popover-owner="destination"
               onClick={() => {
-                setLocationQuery('');
+                setLocationQuery(isMobileViewport ? destination : '');
                 setHighlightedIdx(-1);
                 setOpenPopover('destination');
                 if (!isMobileViewport) destInputRef.current?.focus();

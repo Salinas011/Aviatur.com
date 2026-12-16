@@ -103,7 +103,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   data-popover-owner={originKey}
                   onClick={() => {
                     if (!originOpen) {
-                      setLocationQuery('');
+                      setLocationQuery(isMobileViewport ? leg.origin : '');
                       setHighlightedOptionIdx(-1);
                     }
                     setOpenPopover(originKey);
@@ -126,7 +126,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     value={leg.origin}
                     onFocus={(e) => {
                       if (!originOpen) {
-                        setLocationQuery('');
+                        setLocationQuery(isMobileViewport ? leg.origin : '');
                         setHighlightedOptionIdx(-1);
                       }
                       setOpenPopover(originKey);
@@ -211,7 +211,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   data-popover-owner={destKey}
                   onClick={() => {
                     if (!destOpen) {
-                      setLocationQuery('');
+                      setLocationQuery(isMobileViewport ? leg.destination : '');
                       setHighlightedOptionIdx(-1);
                     }
                     setOpenPopover(destKey);
@@ -234,7 +234,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                     value={leg.destination}
                     onFocus={(e) => {
                       if (!destOpen) {
-                        setLocationQuery('');
+                        setLocationQuery(isMobileViewport ? leg.destination : '');
                         setHighlightedOptionIdx(-1);
                       }
                       setOpenPopover(destKey);

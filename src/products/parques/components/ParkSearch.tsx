@@ -236,7 +236,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'date'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <FundamentalsIcon name="calendar_month" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
@@ -287,7 +287,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'tickets'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">

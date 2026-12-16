@@ -676,11 +676,15 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
               maxHeightClass="tablet:max-h-[340px]"
               onClose={() => setOpenPopover(null)}
             >
-              <div className="tablet:hidden mb-3">
+              <div className="desk:hidden mb-3">
                 <InputField
                   type="text"
                   label="Destino"
                   value={destination}
+                  onFocus={(e) => {
+                    const el = e.currentTarget;
+                    window.requestAnimationFrame(() => el.select());
+                  }}
                   onChange={(e) => {
                     setDestination(e.target.value);
                     setDestinationError(false);
