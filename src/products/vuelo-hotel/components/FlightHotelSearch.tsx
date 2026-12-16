@@ -7,7 +7,7 @@ import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker'
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
 import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { FlightLocationAutocomplete } from '@products/vuelos/components/FlightLocationAutocomplete';
-import { searchFlightLocations, normalizeSearchText } from '@products/vuelos/data/flightLocations';
+import { searchFlightLocations, isSameFlightCity } from '@products/vuelos/data/flightLocations';
 import { useScrollLock } from '@shared/utils/useScrollLock';
 import { trackClarityEvent } from '@shared/utils/clarity';
 import { Users, Baby, Info } from 'lucide-react';
@@ -185,8 +185,8 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
       showFieldValidation('destination', 'Seleccione un destino válido de la lista.');
       return;
     }
-    if (normalizeSearchText(origin) === normalizeSearchText(destination)) {
-      showFieldValidation('destination', 'Origen y destino no pueden ser iguales.');
+    if (isSameFlightCity(origin, destination)) {
+      showFieldValidation('destination', 'Origen y destino no pueden ser de la misma ciudad.');
       return;
     }
     if (!checkIn || !checkOut) {
@@ -269,7 +269,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                 ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                 : openPopover === 'origin'
                   ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <ValidationTooltip message={validationField === 'origin' ? validationError : null} align="left" onDismiss={clearValidation} />
@@ -362,7 +362,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                 ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                 : openPopover === 'destination'
                   ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <ValidationTooltip message={validationField === 'destination' ? validationError : null} onDismiss={clearValidation} />
@@ -436,7 +436,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                     ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                     : openPopover === 'dates'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <ValidationTooltip message={validationField === 'dates' ? validationError : null} onDismiss={clearValidation} />
@@ -449,12 +449,12 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                   >
                     <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">Fechas</span>
                     <div className="flex items-center justify-between gap-2 min-h-[1.625rem]">
-                      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] avia-tabular truncate">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
                         <span>{formatDisplayDate(checkIn)}</span>
                       </span>
                       <span aria-hidden="true" className="h-4 w-px bg-[var(--ds-gray-200)]" />
-                      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] avia-tabular truncate">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
                         <span>{formatDisplayDate(checkOut)}</span>
                       </span>
@@ -495,7 +495,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                     ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                     : openPopover === 'guests'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <ValidationTooltip message={validationField === 'guests' ? validationError : null} align="right" onDismiss={clearValidation} />
@@ -508,7 +508,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                   >
                     <div className="min-w-0">
                       <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">Viajeros</span>
-                      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] avia-tabular truncate">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="person" className="w-4 h-4 shrink-0" />
                         <span>
                           {totalGuests} {totalGuests === 1 ? 'persona' : 'personas'}, {rooms.length}{' '}

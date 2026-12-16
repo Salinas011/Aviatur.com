@@ -182,7 +182,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'region'
                   ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
@@ -191,7 +191,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                   <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                     ¿A dónde va?
                   </span>
-                  <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-medium' : 'text-[var(--ds-gray-600)]'}`}>
+                  <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
                     {region || 'Seleccione el destino'}
                   </span>
                 </span>
@@ -257,7 +257,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'dates'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <FundamentalsIcon name="calendar_month" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
@@ -265,7 +265,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                     <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
                       Seleccione un rango de fechas
                     </span>
-                    <span className={`block text-sm avia-tabular truncate ${startDate && endDate ? 'text-[var(--ds-secondary)] font-medium' : 'text-[var(--ds-gray-600)]'}`}>
+                    <span className={`block text-sm avia-tabular truncate ${startDate && endDate ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
                       {startDate && endDate
                         ? `${formatDisplayDate(startDate)} – ${formatDisplayDate(endDate)}`
                         : 'Seleccionar fechas'}
@@ -316,7 +316,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'travelers'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -325,7 +325,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                       <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                         Viajeros
                       </span>
-                      <span className="block text-sm text-[var(--ds-secondary)] font-medium avia-tabular truncate">
+                      <span className="block text-sm text-[var(--ds-secondary)] font-semibold avia-tabular truncate">
                         {birthDates.length} {birthDates.length === 1 ? 'Viajero' : 'Viajeros'}
                       </span>
                     </span>

@@ -193,7 +193,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'region'
                   ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
@@ -202,7 +202,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                     ¿A dónde quiere viajar?
                   </span>
-                  <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-medium' : 'text-[var(--ds-gray-600)]'}`}>
+                  <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
                     {region || 'Seleccione una región'}
                   </span>
                 </span>
@@ -268,7 +268,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'date'
                       ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                      : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -277,7 +277,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                       <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                         Fecha de salida
                       </span>
-                      <span className={`block text-sm truncate avia-tabular ${departureDate ? 'text-[var(--ds-secondary)] font-medium' : 'text-[var(--ds-gray-600)]'}`}>
+                      <span className={`block text-sm truncate avia-tabular ${departureDate ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
                         {formatDisplayDate(departureDate)}
                       </span>
                     </span>
@@ -321,7 +321,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   aria-haspopup="dialog"
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${openPopover === 'passengers'
                     ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
-                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-surface)]'
+                    : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -330,7 +330,7 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                       <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
                         Pasajeros
                       </span>
-                      <span className="block text-sm text-[var(--ds-secondary)] font-medium avia-tabular truncate">
+                      <span className="block text-sm text-[var(--ds-secondary)] font-semibold avia-tabular truncate">
                         {passengers} {passengers === 1 ? 'pasajero' : 'pasajeros'}
                       </span>
                     </span>

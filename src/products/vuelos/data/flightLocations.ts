@@ -727,3 +727,34 @@ export function findFlightLocationFlag(displayOrQuery: string): FlagCode | null 
   }
   return null;
 }
+
+export function resolveFlightCityKey(displayOrQuery: string): string {
+  const norm = normalizeSearchText(displayOrQuery);
+  if (!norm) return '';
+
+  const allLocations = [...FLIGHT_CITIES, ...FLIGHT_AIRPORTS];
+  const exact = allLocations.find(
+    (loc) =>
+      normalizeSearchText(loc.displayValue) === norm ||
+      normalizeSearchText(loc.name) === norm ||
+      normalizeSearchText(loc.city) === norm ||
+      normalizeSearchText(loc.code) === norm
+  );
+  if (exact) return normalizeSearchText(exact.city);
+
+  const codeMatch = displayOrQuery.match(/\(([A-Z]{3})\)/i);
+  if (codeMatch) {
+    const byCode = allLocations.find(
+      (loc) => loc.code.toUpperCase() === codeMatch[1].toUpperCase()
+    );
+    if (byCode) return normalizeSearchText(byCode.city);
+  }
+
+  return normalizeSearchText(displayOrQuery.replace(/\([A-Z]{3}\)/gi, ' ').trim()) || norm;
+}
+
+export function isSameFlightCity(originValue: string, destValue: string): boolean {
+  const cityA = resolveFlightCityKey(originValue);
+  const cityB = resolveFlightCityKey(destValue);
+  return Boolean(cityA && cityB && cityA === cityB);
+}
