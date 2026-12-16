@@ -44,7 +44,7 @@ const FEATURED_FLIGHT_IDS: Record<'Nacionales' | 'Internacionales', readonly str
   ],
 };
 const SECTION_HEADING_CLASS =
-  'text-xl tablet:text-2xl desk:text-[28px] font-bold text-[var(--ds-primary)] leading-tight tracking-tight';
+  'text-xl tablet:text-2xl desk:text-[28px] font-bold text-[var(--ds-secondary)] leading-tight tracking-tight';
 const SECTION_SUBTITLE_CLASS =
   'mt-1 text-sm tablet:text-base text-[var(--ds-gray-800)] leading-[1.4]';
 
@@ -254,10 +254,30 @@ export const HomeSections: React.FC = () => {
 
   // Help floating popover & carousels
   const [helpOpen, setHelpOpen] = useState(false);
+  const [removingRecentIdx, setRemovingRecentIdx] = useState<number | null>(null);
+  const removeRecentTimerRef = useRef<number | null>(null);
   const helpRef = useRef<HTMLDivElement>(null);
   const [recentTrackRef, recentCarousel] = useCarouselTrack(`${recentSearches.length}`);
   const [flightsTrackRef, flightsCarousel] = useCarouselTrack(`${flightScope}-${isLoadingFlights}`);
   const [hotelsTrackRef, hotelsCarousel] = useCarouselTrack(`${HOTEL_DEALS.length}`);
+
+  useEffect(() => {
+    return () => {
+      if (removeRecentTimerRef.current !== null) {
+        window.clearTimeout(removeRecentTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleRemoveRecent = (idx: number) => {
+    if (removingRecentIdx !== null) return;
+    setRemovingRecentIdx(idx);
+    removeRecentTimerRef.current = window.setTimeout(() => {
+      removeRecentSearch(idx);
+      setRemovingRecentIdx(null);
+      removeRecentTimerRef.current = null;
+    }, 240);
+  };
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -383,11 +403,16 @@ export const HomeSections: React.FC = () => {
                       ? `${formatRecentDate(item.departureDate)} · Solo ida`
                       : `${formatRecentDate(item.departureDate)} – ${formatRecentDate(item.returnDate)}`;
 
+                  const isRemoving = removingRecentIdx === idx;
+
                   return (
                     <div
                       key={`${item.origin}-${item.destination}-${idx}`}
                       style={{ '--avia-delay': `${Math.min(idx, 4) * 50}ms` } as React.CSSProperties}
-                      className="avia-stagger-card avia-snap-item group relative w-[78vw] tablet:w-[300px] min-w-0 shrink-0"
+                      className={`avia-stagger-card avia-snap-item group relative min-w-0 shrink-0 transition-[width,opacity,transform,margin] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${isRemoving
+                        ? 'w-0 opacity-0 scale-95 -mr-3 pointer-events-none overflow-hidden'
+                        : 'w-[78vw] tablet:w-[300px] opacity-100 scale-100'
+                        }`}
                     >
                       <button
                         type="button"
@@ -407,7 +432,7 @@ export const HomeSections: React.FC = () => {
                           <span className="inline-block text-xs leading-[1.4] font-bold text-[var(--ds-primary)]">
                             {item.vertical}
                           </span>
-                          <p className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] truncate group-hover:text-[var(--ds-primary)] transition-colors">
+                          <p className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] truncate">
                             {originCity} → {destCity}
                           </p>
                           <p className="flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular truncate">
@@ -424,9 +449,10 @@ export const HomeSections: React.FC = () => {
                       </button>
                       <button
                         type="button"
+                        disabled={isRemoving}
                         onClick={(e) => {
                           e.stopPropagation();
-                          removeRecentSearch(idx);
+                          handleRemoveRecent(idx);
                         }}
                         aria-label={`Quitar búsqueda ${originCity} a ${destCity}`}
                         className="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--ds-gray-600)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)] transition-colors cursor-pointer"
@@ -593,7 +619,7 @@ export const HomeSections: React.FC = () => {
                         style={{ '--avia-delay': `${Math.min(idx, 4) * 55}ms` } as React.CSSProperties}
                         className="avia-stagger-card avia-snap-item group w-[74vw] tablet:w-[calc((100%-1rem)/2)] desk:w-[calc((100%-3rem)/4)] min-w-0 shrink-0 text-left rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] overflow-hidden hover:-translate-y-0.5 hover:border-[var(--ds-primary)]/50 hover:shadow-[var(--ds-shadow-lg)] active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer flex flex-col"
                       >
-                        <div className="h-36 w-full overflow-hidden avia-skeleton">
+                        <div className="relative h-36 w-full overflow-hidden avia-skeleton">
                           <img
                             src={deal.image}
                             alt={deal.alt}
@@ -602,34 +628,36 @@ export const HomeSections: React.FC = () => {
                           />
                         </div>
 
-                        <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                          <div className="space-y-1.5">
-                            <h3 className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)] group-hover:text-[var(--ds-primary)] transition-colors truncate">
+                        <div className="p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+                          <div className="space-y-1 min-w-0">
+                            <h3 className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)] line-clamp-2 [overflow-wrap:anywhere]">
                               {deal.destinationCity}
                             </h3>
                             <p className="flex items-center gap-1 text-sm leading-[1.4] font-medium text-[var(--ds-gray-800)] truncate">
                               <FundamentalsIcon name="flight_takeoff" className="w-4 h-4 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>Saliendo desde {originCity}</span>
+                              <span>Desde {originCity}</span>
                             </p>
-                            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular">
-                              <FundamentalsIcon name="schedule" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>{deal.duration}</span>
-                              <span
-                                className={`font-semibold ${deal.stopsLabel === 'Directo' ? 'text-[var(--ds-action)]' : 'text-[var(--ds-secondary)]'
-                                  }`}
-                              >
+                            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-[1.4] avia-tabular">
+                              <span className="font-semibold text-[var(--ds-secondary)]">
                                 {deal.stopsLabel}
                               </span>
+                              <span className="text-[var(--ds-gray-500)]" aria-hidden="true">·</span>
                               <span className="text-[var(--ds-gray-700)]">{deal.dateWindow}</span>
                             </p>
                           </div>
 
                           <div className="pt-3 border-t border-[var(--ds-gray-200)] text-left">
                             <span className="block text-xs leading-[1.4] text-[var(--ds-gray-800)]">
-                              {deal.tripLabel} · por persona
+                              {deal.tripLabel}
                             </span>
-                            <span className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular">
+                            <span
+                              key={currency}
+                              className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular block leading-tight animate-fade-in"
+                            >
                               {formatCurrency(deal.priceCOP, currency)}
+                            </span>
+                            <span className="block text-xs leading-[1.4] text-[var(--ds-gray-700)]">
+                              Por pasajero
                             </span>
                           </div>
                         </div>
@@ -651,69 +679,6 @@ export const HomeSections: React.FC = () => {
                 />
               </>
             )}
-          </ScrollReveal>
-        </section>
-
-        {/* 3b. Banda compacta de Formas de Pago y Financiación */}
-        <section
-          id="medios-de-pago"
-          className="max-w-[1280px] mx-auto px-4 tablet:px-8"
-          aria-label="Medios de pago y opciones de financiación"
-        >
-          <ScrollReveal>
-            <div className="rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-surface)]/70 px-4 py-3.5 tablet:px-5 tablet:py-4 flex flex-col desk:flex-row desk:items-center justify-between gap-3.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <span
-                  aria-hidden="true"
-                  className="w-9 h-9 rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)] flex items-center justify-center text-[var(--ds-primary)] shrink-0"
-                >
-                  <FundamentalsIcon name="payments" className="w-4 h-4" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] leading-snug">
-                    Pague como prefiera, 100 % respaldado
-                  </h2>
-                  <p className="text-sm text-[var(--ds-gray-800)] leading-[1.4]">
-                    Débito PSE, crédito hasta en 36 cuotas y respaldo PlacetoPay.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 tablet:flex tablet:flex-wrap items-center gap-1.5 shrink-0">
-                  <span className="inline-flex items-center justify-center px-2.5 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]">
-                    <img
-                      src="/assets/payments/pse.png"
-                      alt="PSE"
-                      className="h-6 w-6 object-contain shrink-0"
-                    />
-                  </span>
-                  {(['VISA', 'MASTERCARD', 'AMEX', 'DINERS CLUB'] as const).map((brand) => (
-                    <span
-                      key={brand}
-                      className="inline-flex items-center justify-center px-2 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]"
-                    >
-                      <CardBrandBadge brand={brand} />
-                    </span>
-                  ))}
-                  <span className="inline-flex items-center justify-center px-2 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]">
-                    <span
-                      role="img"
-                      aria-label="PlacetoPay"
-                      className="inline-block w-[68px] h-[16px] bg-[var(--ds-secondary)] shrink-0"
-                      style={{
-                        WebkitMaskImage: 'url("/assets/footer/logo_placetopay.png")',
-                        maskImage: 'url("/assets/footer/logo_placetopay.png")',
-                        WebkitMaskRepeat: 'no-repeat',
-                        maskRepeat: 'no-repeat',
-                        WebkitMaskPosition: 'center',
-                        maskPosition: 'center',
-                        WebkitMaskSize: 'contain',
-                        maskSize: 'contain',
-                      }}
-                    />
-                  </span>
-              </div>
-            </div>
           </ScrollReveal>
         </section>
 
@@ -842,12 +807,15 @@ export const HomeSections: React.FC = () => {
               className="flex gap-5 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:mx-0 tablet:px-0"
             >
               {HOTEL_DEALS.map((hotel, idx) => (
-                <article
+                <button
                   key={hotel.id}
+                  type="button"
+                  aria-label={`Ver hospedaje ${hotel.name} en ${hotel.city} desde ${formatCurrency(hotel.pricePerNightCOP, currency)} por noche`}
+                  onClick={() => handleSelectHotelDeal(hotel)}
                   style={{ '--avia-delay': `${Math.min(idx, 4) * 55}ms` } as React.CSSProperties}
-                  className="avia-stagger-card avia-snap-item group w-[78vw] tablet:w-[calc((100%-1.25rem)/2)] desk:w-[calc((100%-2.5rem)/3)] min-w-0 shrink-0 rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] overflow-hidden hover:-translate-y-0.5 hover:border-[var(--ds-primary)]/45 hover:shadow-[var(--ds-shadow-lg)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col"
+                  className="avia-stagger-card avia-snap-item group w-[78vw] tablet:w-[calc((100%-1.25rem)/2)] desk:w-[calc((100%-2.5rem)/3)] min-w-0 shrink-0 rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--ds-white)] overflow-hidden hover:-translate-y-0.5 hover:border-[var(--ds-primary)]/45 hover:shadow-[var(--ds-shadow-lg)] active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col text-left cursor-pointer"
                 >
-                  <div className="h-44 w-full overflow-hidden avia-skeleton">
+                  <div className="relative h-44 w-full overflow-hidden avia-skeleton">
                     <img
                       src={hotel.image}
                       alt={hotel.alt}
@@ -856,67 +824,54 @@ export const HomeSections: React.FC = () => {
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    aria-label={`Ver hospedaje ${hotel.name} en ${hotel.city} desde ${formatCurrency(hotel.pricePerNightCOP, currency)} por noche`}
-                    onClick={() => handleSelectHotelDeal(hotel)}
-                    className="p-4 flex-1 flex flex-col justify-between gap-3 text-left cursor-pointer"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div
-                          className="flex items-center gap-0.5"
-                          aria-label={`Categoría ${hotel.stars} estrellas`}
-                        >
-                          {Array.from({ length: hotel.stars }).map((_, starIdx) => (
-                            <Star
-                              key={starIdx}
-                              className="w-3.5 h-3.5 fill-[var(--ds-alert)] text-[var(--ds-alert)] shrink-0"
-                              aria-hidden="true"
-                            />
-                          ))}
-                        </div>
-                        {hotel.discountPercent && (
-                          <span className="text-xs leading-[1.4] font-bold text-[var(--ds-success-800)] avia-tabular">
-                            -{hotel.discountPercent} %
-                          </span>
-                        )}
+                  <div className="p-4 flex-1 w-full min-w-0 flex flex-col justify-between gap-3">
+                    <div className="space-y-1.5 min-w-0">
+                      <div
+                        className="flex items-center gap-0.5"
+                        aria-label={`Categoría ${hotel.stars} estrellas`}
+                      >
+                        {Array.from({ length: hotel.stars }).map((_, starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className="w-3.5 h-3.5 fill-[var(--ds-alert)] text-[var(--ds-alert)] shrink-0"
+                            aria-hidden="true"
+                          />
+                        ))}
                       </div>
-                      <h3 className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)] group-hover:text-[var(--ds-primary)] transition-colors leading-snug">
+                      <h3 className="text-base tablet:text-lg font-bold text-[var(--ds-secondary)] leading-snug line-clamp-2 [overflow-wrap:anywhere]">
                         {hotel.name}
                       </h3>
-                      <p className="inline-flex items-center gap-1 text-sm leading-[1.4] text-[var(--ds-gray-800)]">
+                      <p className="flex items-center gap-1 text-sm leading-[1.4] text-[var(--ds-gray-800)] truncate">
                         <FundamentalsIcon name="location_on" className="w-4 h-4 text-[var(--ds-gray-700)] shrink-0" />
-                        <span>{hotel.city}</span>
+                        <span className="truncate">{hotel.city}</span>
                       </p>
-                      <ul className="pt-1 space-y-1">
-                        {hotel.perks.split(' · ').map((perk) => (
-                          <li key={perk} className="flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-success-800)] font-medium">
-                            <FundamentalsIcon name="check" className="w-4 h-4 shrink-0" />
-                            <span>{perk}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="flex items-center gap-1.5 pt-0.5 text-xs leading-[1.4]">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--ds-secondary)] text-[var(--ds-white)] font-bold avia-tabular">
+                          {hotel.ratingScore.toFixed(1)}
+                        </span>
+                        <span className="font-semibold text-[var(--ds-secondary)]">
+                          {hotel.ratingLabel}
+                        </span>
+                        <span className="text-[var(--ds-gray-700)] avia-tabular">
+                          ({hotel.reviewsCount} reseñas)
+                        </span>
+                      </div>
                     </div>
 
                     <div className="pt-3 border-t border-[var(--ds-gray-200)] text-left">
-                      <div className="flex items-baseline justify-start gap-2">
-                        <span className="block text-xs leading-[1.4] text-[var(--ds-gray-800)]">Desde</span>
-                        {hotel.originalPriceCOP && (
-                          <span className="text-xs leading-[1.4] text-[var(--ds-gray-700)] line-through avia-tabular">
-                            {formatCurrency(hotel.originalPriceCOP, currency)}
-                          </span>
-                        )}
-                      </div>
+                      <span className="block text-xs leading-[1.4] text-[var(--ds-gray-800)]">Desde</span>
                       <div className="flex items-baseline justify-start gap-1">
-                        <span className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular">
+                        <span
+                          key={currency}
+                          className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular leading-tight animate-fade-in"
+                        >
                           {formatCurrency(hotel.pricePerNightCOP, currency)}
                         </span>
-                        <span className="text-xs leading-[1.4] text-[var(--ds-gray-800)]">por noche</span>
+                        <span className="text-xs leading-[1.4] text-[var(--ds-gray-800)]">/ noche</span>
                       </div>
                     </div>
-                  </button>
-                </article>
+                  </div>
+                </button>
               ))}
             </div>
 
@@ -932,6 +887,69 @@ export const HomeSections: React.FC = () => {
               onPrev={() => hotelsCarousel.scrollByDirection('left', 'home_hotels_carousel_prev')}
               onNext={() => hotelsCarousel.scrollByDirection('right', 'home_hotels_carousel_next')}
             />
+          </ScrollReveal>
+        </section>
+
+        {/* 5b. Banda compacta de Formas de Pago y Financiación */}
+        <section
+          id="medios-de-pago"
+          className="max-w-[1280px] mx-auto px-4 tablet:px-8"
+          aria-label="Medios de pago y opciones de financiación"
+        >
+          <ScrollReveal>
+            <div className="rounded-xl border border-[var(--ds-gray-200)] bg-[var(--ds-surface)]/70 px-4 py-3.5 tablet:px-5 tablet:py-4 flex flex-col desk:flex-row desk:items-center justify-between gap-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="w-9 h-9 rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)] flex items-center justify-center text-[var(--ds-primary)] shrink-0"
+                >
+                  <FundamentalsIcon name="payments" className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] leading-snug">
+                    Pague como prefiera, 100 % respaldado
+                  </h2>
+                  <p className="text-sm text-[var(--ds-gray-800)] leading-[1.4]">
+                    Débito PSE, crédito hasta en 36 cuotas y respaldo PlacetoPay.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 tablet:flex tablet:flex-wrap items-center gap-1.5 shrink-0">
+                <span className="inline-flex items-center justify-center px-2.5 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]">
+                  <img
+                    src="/assets/payments/pse.png"
+                    alt="PSE"
+                    className="h-6 w-6 object-contain shrink-0"
+                  />
+                </span>
+                {(['VISA', 'MASTERCARD', 'AMEX', 'DINERS CLUB'] as const).map((brand) => (
+                  <span
+                    key={brand}
+                    className="inline-flex items-center justify-center px-2 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]"
+                  >
+                    <CardBrandBadge brand={brand} />
+                  </span>
+                ))}
+                <span className="inline-flex items-center justify-center px-2 min-h-[2.25rem] tablet:min-h-[2rem] rounded-lg bg-[var(--ds-white)] border border-[var(--ds-gray-200)]">
+                  <span
+                    role="img"
+                    aria-label="PlacetoPay"
+                    className="inline-block w-[68px] h-[16px] bg-[var(--ds-secondary)] shrink-0"
+                    style={{
+                      WebkitMaskImage: 'url("/assets/footer/logo_placetopay.png")',
+                      maskImage: 'url("/assets/footer/logo_placetopay.png")',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                    }}
+                  />
+                </span>
+              </div>
+            </div>
           </ScrollReveal>
         </section>
 

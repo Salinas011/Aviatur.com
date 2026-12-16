@@ -16,6 +16,8 @@ export interface FlightDealItem {
   departureDate: string;
   returnDate: string;
   tripLabel: string;
+  discountPercent?: number;
+  originalPriceCOP?: number;
   priceCOP: number;
   badge?: string;
   image: string;
@@ -49,6 +51,9 @@ export interface HotelDealItem {
   city: string;
   destinationQuery: string;
   stars: number;
+  ratingScore: number;
+  ratingLabel: string;
+  reviewsCount: number;
   nightsLabel: string;
   perks: string;
   discountPercent?: number;
@@ -1085,6 +1090,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Barú, Cartagena',
     destinationQuery: 'Cartagena',
     stars: 5,
+    ratingScore: 9.4,
+    ratingLabel: 'Excepcional',
+    reviewsCount: 318,
     nightsLabel: 'Precio por noche',
     perks: 'Desayuno incluido · Cancelación flexible',
     discountPercent: 20,
@@ -1099,6 +1107,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Bogotá',
     destinationQuery: 'Bogotá',
     stars: 5,
+    ratingScore: 9.0,
+    ratingLabel: 'Fantástico',
+    reviewsCount: 542,
     nightsLabel: 'Precio por noche',
     perks: 'Desayuno buffet · Pague en cuotas',
     discountPercent: 15,
@@ -1113,6 +1124,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'El Poblado, Medellín',
     destinationQuery: 'Medellín',
     stars: 5,
+    ratingScore: 9.1,
+    ratingLabel: 'Fantástico',
+    reviewsCount: 426,
     nightsLabel: 'Precio por noche',
     perks: 'Impuestos incluidos · Wi-Fi y gimnasio',
     pricePerNightCOP: 389000,
@@ -1125,6 +1139,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Miami Beach, EE. UU.',
     destinationQuery: 'Miami',
     stars: 4,
+    ratingScore: 8.7,
+    ratingLabel: 'Muy bueno',
+    reviewsCount: 689,
     nightsLabel: 'Precio por noche',
     perks: 'Frente al mar · Desayuno incluido',
     discountPercent: 18,
@@ -1139,6 +1156,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Santa Marta',
     destinationQuery: 'Santa Marta',
     stars: 5,
+    ratingScore: 9.2,
+    ratingLabel: 'Excepcional',
+    reviewsCount: 410,
     nightsLabel: 'Precio por noche',
     perks: 'Desayuno incluido · Frente al mar',
     discountPercent: 21,
@@ -1153,6 +1173,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Centro Histórico, Cartagena',
     destinationQuery: 'Cartagena',
     stars: 4,
+    ratingScore: 9.3,
+    ratingLabel: 'Excepcional',
+    reviewsCount: 215,
     nightsLabel: 'Precio por noche',
     perks: 'Desayuno incluido · Cancelación flexible',
     discountPercent: 20,
@@ -1167,6 +1190,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'San Andrés Isla',
     destinationQuery: 'San Andrés',
     stars: 4,
+    ratingScore: 8.8,
+    ratingLabel: 'Muy bueno',
+    reviewsCount: 764,
     nightsLabel: 'Precio por noche',
     perks: 'Todo incluido · Cancelación flexible',
     discountPercent: 16,
@@ -1181,6 +1207,9 @@ export const HOTEL_DEALS: readonly HotelDealItem[] = [
     city: 'Barú, Cartagena',
     destinationQuery: 'Cartagena',
     stars: 4,
+    ratingScore: 8.9,
+    ratingLabel: 'Muy bueno',
+    reviewsCount: 194,
     nightsLabel: 'Precio por noche',
     perks: 'Frente al mar · Todo incluido',
     pricePerNightCOP: 580000,
