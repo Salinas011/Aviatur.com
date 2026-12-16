@@ -242,9 +242,29 @@ export const Header: React.FC = () => {
           } ${hasScrolled ? 'shadow-xs' : ''}`}
       >
         {/* Top Bar */}
-        <div className="relative z-20 bg-white w-full px-4 tablet:px-6 h-14 tablet:h-16 flex items-center justify-between gap-2 tablet:gap-4 desk:gap-6 min-w-0">
-          {/* Left: AVIATUR Logo */}
-          <div className="flex items-center gap-2 tablet:gap-3 shrink-0">
+        <div className="relative z-20 bg-white w-full px-4 tablet:px-6 h-14 tablet:h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2 tablet:gap-4 desk:flex desk:justify-between desk:gap-6 min-w-0">
+          {/* Left (Phone/Tablet): Menú hamburguesa (<= 950px) */}
+          <div className="desk:hidden justify-self-start">
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú de contacto y moneda'}
+              aria-expanded={mobileMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setUserMenuOpen(false);
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              className={`flex items-center justify-center w-11 h-11 rounded-full transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${mobileMenuOpen
+                ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)]'
+                : 'text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
+                }`}
+            >
+              <FundamentalsIcon name="menu" className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Center (Phone/Tablet) / Left (Desk+): AVIATUR Logo */}
+          <div className="flex items-center gap-2 tablet:gap-3 shrink-0 justify-self-center desk:justify-self-auto">
             <button
               type="button"
               onClick={() => {
@@ -398,8 +418,8 @@ export const Header: React.FC = () => {
             </nav>
           </div>
 
-          {/* Right: Moneda (Desk+), Cuenta y Menú hamburguesa (Phone/Tablet) */}
-          <div className="flex items-center gap-1.5 tablet:gap-2.5 min-w-0 shrink-0">
+          {/* Right: Moneda (Desk+) y Cuenta */}
+          <div className="flex items-center gap-1.5 tablet:gap-2.5 min-w-0 shrink-0 justify-self-end">
             <label className="hidden desk:flex items-center gap-1.5 px-3 py-1.5 min-h-[2.75rem] desk:min-h-[2.375rem] rounded-full bg-[var(--ds-surface)] border border-[var(--ds-gray-200)] text-xs font-bold text-[var(--ds-secondary)] shrink-0 cursor-pointer hover:border-[var(--ds-primary)]/40 transition-colors focus-within:outline-2 focus-within:outline-[var(--ds-primary)] focus-within:outline-offset-2">
               {currency === 'COP' && <CountryFlag code="CO" size="sm" />}
               {currency === 'USD' && <CountryFlag code="US" size="sm" />}
@@ -550,29 +570,14 @@ export const Header: React.FC = () => {
                 <span className="hidden tablet:inline">Ingresar</span>
               </button>
             )}
+          </div>
+        </div>
 
-            {/* Menú hamburguesa (Phone & Tablet <= 950px): Moneda + Información de contacto en modal */}
-            <div className="desk:hidden">
-              <button
-                type="button"
-                aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú de contacto y moneda'}
-                aria-expanded={mobileMenuOpen}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  setMobileMenuOpen((prev) => !prev);
-                }}
-                className={`flex items-center justify-center w-11 h-11 rounded-full transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-primary)] focus-visible:outline-offset-2 ${mobileMenuOpen
-                  ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)]'
-                  : 'text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
-                  }`}
-              >
-                <FundamentalsIcon name="menu" className="w-6 h-6" />
-              </button>
-
-              <SearchLayerShell
-                open={mobileMenuOpen}
-                isMobileViewport={true}
+        {/* Modal Menú hamburguesa (Phone & Tablet <= 950px): Moneda + Información de contacto */}
+        <div className="desk:hidden">
+          <SearchLayerShell
+            open={mobileMenuOpen}
+            isMobileViewport={true}
                 title="Menú"
                 onClose={() => setMobileMenuOpen(false)}
               >
@@ -761,8 +766,6 @@ export const Header: React.FC = () => {
                 </div>
               </SearchLayerShell>
             </div>
-          </div>
-        </div>
 
         {/* Mobile & Tablet Horizontal Product Strip inside Navbar (<= 950px):
           Posicionada fuera del flujo (top-full) para que al ocultarse (-translate-y-full detrás del Top Bar)

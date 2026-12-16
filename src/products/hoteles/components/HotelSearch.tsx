@@ -121,6 +121,8 @@ interface RoomConfig {
   childrenAges: (number | null)[];
 }
 
+let hasInteractedHotelSearch = false;
+
 export interface HotelSearchProps {
   embedded?: boolean;
   selectedDestination?: string;
@@ -185,6 +187,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
   >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(() => hasInteractedHotelSearch);
+  const initialSessionHotelRef = useRef(sessionHotelSearch);
 
   const formRef = useRef<HTMLFormElement>(null);
   const destInputRef = useRef<HTMLInputElement>(null);
@@ -196,6 +200,18 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
     mq.addEventListener('change', syncViewport);
     return () => mq.removeEventListener('change', syncViewport);
   }, []);
+
+  useEffect(() => {
+    if (
+      openPopover === 'destination' ||
+      isSubmitting ||
+      Boolean(selectedDestination) ||
+      sessionHotelSearch !== initialSessionHotelRef.current
+    ) {
+      hasInteractedHotelSearch = true;
+      setIsMobileExpanded(true);
+    }
+  }, [openPopover, isSubmitting, selectedDestination, sessionHotelSearch]);
 
   useScrollLock(isMobileViewport && openPopover !== null);
 
@@ -676,8 +692,8 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
             </SearchLayerShell>
           </div>
 
-          {/* 2 & 3. Entrada y Salida + Huéspedes y habitaciones (divulgación progresiva animada en Mobile al elegir destino) */}
-          <div className="avia-mobile-disclosure" data-open={Boolean(destination.trim())}>
+          {/* 2 & 3. Entrada y Salida + Huéspedes y habitaciones (divulgación progresiva animada en Mobile tras interactuar o sin recarga) */}
+          <div className="avia-mobile-disclosure" data-open={isMobileExpanded}>
             <div className="avia-mobile-disclosure-inner flex flex-col tablet:flex-row items-stretch gap-2.5 desk:w-[500px] wide:w-[540px] shrink-0">
               {/* Entrada y Salida */}
               <div data-popover-owner="dates" className="relative flex-1 min-w-0">

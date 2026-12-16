@@ -72,6 +72,8 @@ const addDaysISO = (baseIso: string, days: number): string => {
   return dt.toISOString().slice(0, 10);
 };
 
+let hasInteractedFlightSearch = false;
+
 interface FlightSearchProps {
   embedded?: boolean;
 }
@@ -152,6 +154,8 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
   const [locationQuery, setLocationQuery] = useState('');
   const [highlightedOptionIdx, setHighlightedOptionIdx] = useState(-1);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(() => hasInteractedFlightSearch);
+  const initialSessionFlightRef = useRef(sessionFlightSearch);
   const containerRef = useRef<HTMLFormElement>(null);
   const originInputRef = useRef<HTMLInputElement>(null);
   const destInputRef = useRef<HTMLInputElement>(null);
@@ -455,8 +459,21 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
     setOpenPopover(null);
   };
 
-  const showMobileFields =
-    Boolean(destination.trim()) || tripType === 'multiCity' || Boolean(sessionFlightSearch);
+  useEffect(() => {
+    if (
+      openPopover === 'origin' ||
+      openPopover === 'destination' ||
+      openPopover?.startsWith('leg-') ||
+      tripType === 'multiCity' ||
+      isSubmitting ||
+      sessionFlightSearch !== initialSessionFlightRef.current
+    ) {
+      hasInteractedFlightSearch = true;
+      setIsMobileExpanded(true);
+    }
+  }, [openPopover, tripType, isSubmitting, sessionFlightSearch]);
+
+  const showMobileFields = isMobileExpanded;
 
   const passengersPopoverContent = (
     <SearchLayerShell

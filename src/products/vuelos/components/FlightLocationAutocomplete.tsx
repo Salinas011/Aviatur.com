@@ -163,24 +163,6 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
         </div>
       )}
 
-      {/* Encabezado neutro minimalista (solo cuando hay sugerencias o resultados activos) */}
-      {!requiresMoreChars && (popularDestinations.length > 0 || recentLocations.length > 0) && !(isDefaultSuggestions && recentLocations.length > 0) && (
-        <div className="flex items-center justify-between px-1.5 pb-1.5 border-b border-[var(--ds-gray-200)]">
-          <p
-            id={`${fieldRole}-destinations-heading`}
-            className="text-xs font-semibold text-[var(--ds-gray-700)]"
-          >
-            {isDefaultSuggestions ? 'Destinos populares' : 'Destinos coincidentes'}
-          </p>
-          {!isDefaultSuggestions && (
-            <span className="text-xs font-medium text-[var(--ds-gray-700)] avia-tabular">
-              {destinations.length + airports.length}{' '}
-              {destinations.length + airports.length === 1 ? 'resultado' : 'resultados'}
-            </span>
-          )}
-        </div>
-      )}
-
       {/* Estado de conteo mínimo (< 3 caracteres): sin resultados todavía */}
       {requiresMoreChars ? (
         <div className="py-7 px-3 text-center space-y-1.5">
@@ -283,20 +265,18 @@ export const FlightLocationAutocomplete: React.FC<FlightLocationAutocompleteProp
 
           {popularDestinations.length > 0 && (
             <div className="space-y-1">
-              {(!isDefaultSuggestions || recentLocations.length > 0) && (
-                <div className="flex items-center gap-1.5 px-1.5 pb-1 border-b border-[var(--ds-gray-200)]">
-                  <FundamentalsIcon
-                    name={isDefaultSuggestions ? 'search' : 'location_on'}
-                    className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0"
-                  />
-                  <p
-                    id={`${fieldRole}-destinations-heading`}
-                    className="text-xs font-semibold text-[var(--ds-gray-700)]"
-                  >
-                    {isDefaultSuggestions ? 'Destinos populares' : 'Ciudades'}
-                  </p>
-                </div>
-              )}
+              <div className="flex items-center gap-1.5 px-1.5 pb-1 border-b border-[var(--ds-gray-200)]">
+                <FundamentalsIcon
+                  name={isDefaultSuggestions ? 'search' : 'location_on'}
+                  className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0"
+                />
+                <p
+                  id={`${fieldRole}-destinations-heading`}
+                  className="text-xs font-semibold text-[var(--ds-gray-700)]"
+                >
+                  {isDefaultSuggestions ? 'Destinos populares' : 'Ciudades'}
+                </p>
+              </div>
               <ul
                 role="listbox"
                 aria-labelledby={`${fieldRole}-destinations-heading`}
