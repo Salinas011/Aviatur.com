@@ -6,6 +6,7 @@ import { InputField } from '@shared/components/InputField';
 import { CountryFlag, type FlagCode } from '@shared/components/CountryFlag';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { StyledSelect } from '@shared/components/StyledSelect';
 import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { useScrollLock } from '@shared/utils/useScrollLock';
 import { trackClarityEvent } from '@shared/utils/clarity';
@@ -615,7 +616,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
               className={`min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center gap-2 cursor-text transition-colors ${destinationError
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'destination'
-                  ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                   : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
@@ -801,15 +802,15 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${validationField === 'dates' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'dates'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className={`text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'dates' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     Entrada y salida
                   </span>
-                  <div className="w-full flex items-center justify-between gap-2 min-h-[1.625rem]">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
+                  <div className="w-full flex items-center gap-2.5 min-h-[1.625rem]">
+                    <span className="flex-1 min-w-0 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       <FundamentalsIcon
                         name="calendar_month"
                         className="w-4 h-4 shrink-0 text-[var(--ds-secondary)] transition-colors"
@@ -820,7 +821,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                       aria-hidden="true"
                       className="h-4 w-px bg-[var(--ds-gray-200)] shrink-0"
                     />
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="flex-1 min-w-0 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       <FundamentalsIcon
                         name="calendar_month"
                         className="w-4 h-4 shrink-0 text-[var(--ds-secondary)] transition-colors"
@@ -876,7 +877,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex flex-col justify-center items-start text-left cursor-pointer transition-colors ${validationField === 'guests' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'guests'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
@@ -887,7 +888,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                     Huéspedes y habitaciones
                   </span>
                   <div className="w-full flex items-center justify-between gap-2 min-h-[1.625rem]">
-                    <span className="inline-flex items-center gap-1.5 text-sm text-[var(--ds-secondary)] truncate avia-tabular">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] truncate avia-tabular">
                       <FundamentalsIcon
                         name="person"
                         className="w-4 h-4 shrink-0 text-[var(--ds-secondary)] transition-colors"
@@ -915,7 +916,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                   title="Huéspedes y habitaciones"
                   align="right"
                   widthClass="tablet:w-[372px]"
-                  maxHeightClass="tablet:max-h-[480px]"
+                  maxHeightClass="tablet:max-h-none tablet:overflow-visible"
                   onClose={() => setOpenPopover(null)}
                 >
                   <div className="flex-1 flex flex-col gap-4">
@@ -933,7 +934,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                             <button
                               type="button"
                               onClick={() => handleRemoveRoom(rIdx)}
-                              className="min-h-[2.75rem] px-2 text-xs font-medium text-[var(--ds-destructive)] hover:underline cursor-pointer"
+                              className="min-h-[2.75rem] tablet:min-h-[1.5rem] px-2 text-xs font-medium text-[var(--ds-destructive)] hover:underline cursor-pointer"
                             >
                               Eliminar
                             </button>
@@ -1024,27 +1025,23 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                             >
                               Edad niño {cIdx + 1}
                             </label>
-                            <select
+                            <StyledSelect
                               id={`${room.id}-child-age-${cIdx}`}
                               value={age === null ? '' : String(age)}
-                              onChange={(e) => {
-                                const val = e.target.value;
+                              placeholder="Seleccionar"
+                              ariaLabel={`Edad niño ${cIdx + 1}`}
+                              hasError={age === null && Boolean(guestsError)}
+                              className="w-[140px]"
+                              options={Array.from({ length: 18 }, (_, n) => ({
+                                value: String(n),
+                                label: `${n} ${n === 1 ? 'año' : 'años'}`,
+                              }))}
+                              onChange={(val) => {
                                 if (val !== '') {
                                   updateChildAge(rIdx, cIdx, Number(val));
                                 }
                               }}
-                              className={`min-h-[2.75rem] w-[140px] px-3 rounded-[var(--ds-radius-8)] border text-sm bg-[var(--ds-white)] ${age === null && guestsError
-                                ? 'border-[var(--ds-destructive)] text-[var(--ds-destructive)]'
-                                : 'border-[var(--color-avia-border)] text-[var(--ds-secondary)]'
-                                }`}
-                            >
-                              <option value="">Seleccionar</option>
-                              {Array.from({ length: 18 }, (_, n) => (
-                                <option key={n} value={n}>
-                                  {n} {n === 1 ? 'año' : 'años'}
-                                </option>
-                              ))}
-                            </select>
+                            />
                           </div>
                         ))}
                       </div>
@@ -1176,7 +1173,7 @@ export const HotelSearch: React.FC<HotelSearchProps> = ({
                 />
               </div>
 
-              <div data-popover-owner="stars" className="relative w-full tablet:w-auto">
+              <div data-popover-owner="stars" className="relative w-1/2 tablet:w-auto">
                 <button
                   type="button"
                   aria-expanded={openPopover === 'stars'}

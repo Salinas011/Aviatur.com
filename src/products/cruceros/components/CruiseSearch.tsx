@@ -2,12 +2,27 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '@aviatur/context/AppContext';
 import { Button } from '@shared/components/Button';
 import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
+import { InputField } from '@shared/components/InputField';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { StyledSelect } from '@shared/components/StyledSelect';
 import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { useScrollLock } from '@shared/utils/useScrollLock';
 import { trackClarityEvent } from '@shared/utils/clarity';
-import { Ship, Anchor, CheckCircle2, Users } from 'lucide-react';
+import { Ship, Anchor, CheckCircle2, Users, Baby, Info } from 'lucide-react';
+
+const SelectionIndicator: React.FC<{ selected: boolean }> = ({ selected }) => (
+  <span
+    aria-hidden="true"
+    className={`w-4 h-4 shrink-0 rounded-full flex items-center justify-center border transition-colors ${
+      selected
+        ? 'bg-[var(--ds-primary)] border-[var(--ds-primary)] text-[var(--ds-white)]'
+        : 'bg-[var(--ds-white)] border-[var(--ds-gray-400)]'
+    }`}
+  >
+    {selected && <FundamentalsIcon name="check" className="w-2.5 h-2.5" />}
+  </span>
+);
 
 const CRUISE_REGIONS = [
   'Alaska',
@@ -58,10 +73,16 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
 
   const [region, setRegion] = useState('');
   const [departureDate, setDepartureDate] = useState('');
-  const [passengers, setPassengers] = useState(1);
+  const [adults, setAdults] = useState(1);
+  const [adultAges, setAdultAges] = useState<(number | null)[]>([null]);
+  const [childrenAges, setChildrenAges] = useState<(number | null)[]>([]);
+  const [passengersError, setPassengersError] = useState<string | null>(null);
+  const passengers = adults + childrenAges.length;
   const [requestQuote, setRequestQuote] = useState(false);
   const [cruiseLine, setCruiseLine] = useState<string>('Todas las navieras');
   const [departurePort, setDeparturePort] = useState<string>('Todos los puertos');
+  const [cruiseLineQuery, setCruiseLineQuery] = useState('');
+  const [portQuery, setPortQuery] = useState('');
 
   const [openPopover, setOpenPopover] = useState<
     null | 'region' | 'date' | 'passengers' | 'cruiseLine' | 'port'
@@ -192,14 +213,14 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
               className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${validationField === 'region' && validationError
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'region'
-                  ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                   : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <FundamentalsIcon name="location_on" className="w-5 h-5 text-[var(--ds-secondary)] shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                  <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'region' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     ¿A dónde quiere viajar?
                   </span>
                   <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
@@ -267,14 +288,14 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${validationField === 'date' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'date'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="calendar_month" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                      <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'date' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                         Fecha de salida
                       </span>
                       <span className={`block text-sm truncate avia-tabular ${departureDate ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
@@ -320,14 +341,14 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   aria-expanded={openPopover === 'passengers'}
                   aria-haspopup="dialog"
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${openPopover === 'passengers'
-                    ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                     : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="person" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                      <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'passengers' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                         Pasajeros
                       </span>
                       <span className="block text-sm text-[var(--ds-secondary)] font-semibold avia-tabular truncate">
@@ -345,39 +366,191 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   isMobileViewport={isMobileViewport}
                   title="Pasajeros del crucero"
                   align="right"
-                  widthClass="tablet:w-[300px]"
-                  maxHeightClass="tablet:max-h-[300px]"
+                  widthClass="tablet:w-[360px]"
+                  maxHeightClass="tablet:max-h-none tablet:overflow-visible"
                   onClose={() => setOpenPopover(null)}
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[var(--ds-secondary)]">
-                        <Users className="w-4 h-4" aria-hidden="true" />
-                        <span>Pasajeros</span>
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--ds-gray-200)]">
+                      <span className="text-sm font-medium text-[var(--ds-secondary)]">
+                        Cantidad de pasajeros
+                      </span>
+                      <span className="rounded-full bg-[var(--ds-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-gray-700)] avia-tabular">
+                        {passengers} de 4
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-medium text-[var(--ds-secondary)]">
+                            <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Adultos</span>
+                          </div>
+                          <p className="text-xs text-[var(--ds-gray-700)]">18 años o más</p>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPassengersError(null);
+                              setAdults((a) => Math.max(1, a - 1));
+                              setAdultAges((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+                            }}
+                            disabled={adults <= 1}
+                            aria-label="Disminuir adultos"
+                            className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
+                          >
+                            <FundamentalsIcon name="remove" className="w-4 h-4" />
+                          </button>
+                          <span className="w-5 text-center text-base font-semibold avia-tabular">{adults}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPassengersError(null);
+                              if (passengers < 4) {
+                                setAdults((a) => a + 1);
+                                setAdultAges((prev) => [...prev, null]);
+                              }
+                            }}
+                            disabled={passengers >= 4}
+                            aria-label="Aumentar adultos"
+                            className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
+                          >
+                            <FundamentalsIcon name="add" className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => setPassengers((p) => Math.max(1, p - 1))}
-                          disabled={passengers <= 1}
-                          aria-label="Disminuir pasajeros"
-                          className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
-                        >
-                          <FundamentalsIcon name="remove" className="w-4 h-4" />
-                        </button>
-                        <span className="w-5 text-center text-base font-semibold avia-tabular">{passengers}</span>
-                        <button
-                          type="button"
-                          onClick={() => setPassengers((p) => Math.min(8, p + 1))}
-                          disabled={passengers >= 8}
-                          aria-label="Aumentar pasajeros"
-                          className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
-                        >
-                          <FundamentalsIcon name="add" className="w-4 h-4" />
-                        </button>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-medium text-[var(--ds-secondary)]">
+                            <Baby className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Niños</span>
+                          </div>
+                          <p className="text-xs text-[var(--ds-gray-700)]">De 0 a 17 años</p>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPassengersError(null);
+                              setChildrenAges((prev) => prev.slice(0, -1));
+                            }}
+                            disabled={childrenAges.length <= 0}
+                            aria-label="Disminuir niños"
+                            className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
+                          >
+                            <FundamentalsIcon name="remove" className="w-4 h-4" />
+                          </button>
+                          <span className="w-5 text-center text-base font-semibold avia-tabular">{childrenAges.length}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPassengersError(null);
+                              if (passengers < 4) {
+                                setChildrenAges((prev) => [...prev, null]);
+                              }
+                            }}
+                            disabled={passengers >= 4}
+                            aria-label="Aumentar niños"
+                            className="w-11 h-11 rounded-full bg-[var(--ds-white)] border border-[var(--color-avia-border)] flex items-center justify-center text-[var(--ds-secondary)] disabled:opacity-40 cursor-pointer"
+                          >
+                            <FundamentalsIcon name="add" className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                    <Button type="button" variant="primary" size="sm" fullWidth onClick={() => setOpenPopover(null)} className="min-h-[2.75rem]">
+
+                    <div className="space-y-2 pt-2 border-t border-dashed border-[var(--ds-gray-200)]">
+                      <p className="text-xs font-semibold text-[var(--ds-secondary)]">
+                        Edad al momento del viaje
+                      </p>
+                      <div className="space-y-2">
+                        {Array.from({ length: adults }, (_, aIdx) => (
+                          <div key={`cruise-adult-${aIdx}`} className="flex items-center justify-between gap-3">
+                            <label htmlFor={`cruise-adult-age-${aIdx}`} className="text-sm font-medium text-[var(--ds-secondary)]">
+                              Adulto {aIdx + 1}
+                            </label>
+                            <StyledSelect
+                              id={`cruise-adult-age-${aIdx}`}
+                              value={adultAges[aIdx] === null || adultAges[aIdx] === undefined ? '' : String(adultAges[aIdx])}
+                              placeholder="18 años o más"
+                              ariaLabel={`Edad adulto ${aIdx + 1}`}
+                              className="w-[152px]"
+                              options={Array.from({ length: 82 }, (_, idx) => {
+                                const ageVal = 18 + idx;
+                                return { value: String(ageVal), label: `${ageVal} años` };
+                              })}
+                              onChange={(val) => {
+                                if (val !== '') {
+                                  setAdultAges((prev) => {
+                                    const next = [...prev];
+                                    next[aIdx] = Number(val);
+                                    return next;
+                                  });
+                                }
+                              }}
+                            />
+                          </div>
+                        ))}
+                        {childrenAges.map((age, cIdx) => (
+                          <div key={`cruise-child-${cIdx}`} className="flex items-center justify-between gap-3">
+                            <label htmlFor={`cruise-child-age-${cIdx}`} className="text-sm font-medium text-[var(--ds-secondary)]">
+                              Niño {cIdx + 1}
+                            </label>
+                            <StyledSelect
+                              id={`cruise-child-age-${cIdx}`}
+                              value={age === null ? '' : String(age)}
+                              placeholder="Seleccionar"
+                              ariaLabel={`Edad niño ${cIdx + 1}`}
+                              hasError={age === null && Boolean(passengersError)}
+                              className="w-[152px]"
+                              options={Array.from({ length: 18 }, (_, n) => ({
+                                value: String(n),
+                                label: `${n} ${n === 1 ? 'año' : 'años'}`,
+                              }))}
+                              onChange={(val) => {
+                                if (val !== '') {
+                                  setPassengersError(null);
+                                  setChildrenAges((prev) => prev.map((a, i) => (i === cIdx ? Number(val) : a)));
+                                }
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {passengersError && (
+                      <div role="alert" className="flex items-center gap-1.5 text-xs font-medium text-[var(--ds-destructive)]">
+                        <FundamentalsIcon name="error" className="w-4 h-4 shrink-0" />
+                        <span>{passengersError}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-start gap-2 p-2.5 rounded-[var(--ds-radius-8)] bg-[var(--ds-primary-50)] text-[var(--ds-primary)] text-xs leading-[1.45]">
+                      <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        <strong>Importante:</strong> ingrese la edad que tendrá el pasajero al momento de viajar, no la edad que tiene actualmente.
+                      </span>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => {
+                        if (childrenAges.some((a) => a === null)) {
+                          setPassengersError('Por favor, seleccione la edad de cada niño.');
+                          return;
+                        }
+                        setPassengersError(null);
+                        setOpenPopover(null);
+                      }}
+                      className="min-h-[2.75rem]"
+                    >
                       Aplicar
                     </Button>
                   </div>
@@ -431,7 +604,10 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   type="button"
                   aria-expanded={openPopover === 'cruiseLine'}
                   aria-haspopup="listbox"
-                  onClick={() => setOpenPopover(openPopover === 'cruiseLine' ? null : 'cruiseLine')}
+                  onClick={() => {
+                    setCruiseLineQuery('');
+                    setOpenPopover(openPopover === 'cruiseLine' ? null : 'cruiseLine');
+                  }}
                   className={`inline-flex items-center gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer ${cruiseLine !== 'Todas las navieras'
                     ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
                     : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
@@ -446,30 +622,75 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   isMobileViewport={isMobileViewport}
                   title="Naviera"
                   align="left"
-                  widthClass="tablet:w-[240px]"
-                  maxHeightClass="tablet:max-h-[300px]"
+                  widthClass="tablet:w-[320px]"
+                  maxHeightClass="tablet:max-h-[420px]"
                   onClose={() => setOpenPopover(null)}
                 >
-                  <div role="listbox" aria-label="Seleccionar naviera" className="space-y-1">
-                    {CRUISE_LINES.map((line) => (
-                      <button
-                        key={line}
-                        type="button"
-                        role="option"
-                        aria-selected={cruiseLine === line}
-                        onClick={() => {
-                          setCruiseLine(line);
-                          setOpenPopover(null);
-                        }}
-                        className={`w-full px-3 min-h-[2.75rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${cruiseLine === line
-                          ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
-                          : 'text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
-                          }`}
-                      >
-                        {line}
-                      </button>
-                    ))}
-                  </div>
+                  {(() => {
+                    const normQ = cruiseLineQuery
+                      .trim()
+                      .normalize('NFD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                      .toLowerCase();
+                    const filteredLines = CRUISE_LINES.filter((line) =>
+                      line
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .toLowerCase()
+                        .includes(normQ)
+                    );
+                    return (
+                      <div className="space-y-3 pb-4 tablet:pb-0">
+                        <InputField
+                          type="text"
+                          label="Naviera"
+                          placeholder="Buscar naviera"
+                          value={cruiseLineQuery}
+                          isActive
+                          autoFocus
+                          onChange={(e) => setCruiseLineQuery(e.target.value)}
+                          onClear={() => setCruiseLineQuery('')}
+                          leftIcon={<FundamentalsIcon name="search" className="w-4 h-4 text-[var(--ds-secondary)]" />}
+                        />
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-[var(--ds-gray-700)] px-1.5 pb-1 border-b border-[var(--ds-gray-200)]">
+                            Sugerencias
+                          </p>
+                          {filteredLines.length > 0 ? (
+                            <div role="listbox" aria-label="Seleccionar naviera" className="space-y-1 desk:max-h-[260px] desk:overflow-y-auto pr-0.5">
+                              {filteredLines.map((line) => {
+                                const active = cruiseLine === line;
+                                return (
+                                  <button
+                                    key={line}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    onClick={() => {
+                                      setCruiseLine(line);
+                                      setCruiseLineQuery('');
+                                      setOpenPopover(null);
+                                    }}
+                                    className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.75rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${active
+                                      ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                                      : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                                      }`}
+                                  >
+                                    <span>{line}</span>
+                                    <SelectionIndicator selected={active} />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <p className="py-5 text-center text-xs text-[var(--ds-gray-700)]">
+                              No se encontraron navieras con "{cruiseLineQuery}".
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </SearchLayerShell>
               </div>
 
@@ -478,7 +699,10 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   type="button"
                   aria-expanded={openPopover === 'port'}
                   aria-haspopup="listbox"
-                  onClick={() => setOpenPopover(openPopover === 'port' ? null : 'port')}
+                  onClick={() => {
+                    setPortQuery('');
+                    setOpenPopover(openPopover === 'port' ? null : 'port');
+                  }}
                   className={`inline-flex items-center gap-1.5 px-2 min-h-[2.75rem] tablet:min-h-[2rem] rounded-md text-sm tablet:text-xs transition-colors cursor-pointer ${departurePort !== 'Todos los puertos'
                     ? 'font-semibold text-[var(--ds-primary)] bg-[var(--ds-primary-50)]/60'
                     : 'font-medium text-[var(--ds-gray-700)] hover:text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
@@ -493,30 +717,75 @@ export const CruiseSearch: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                   isMobileViewport={isMobileViewport}
                   title="Puerto de salida"
                   align="left"
-                  widthClass="tablet:w-[260px]"
-                  maxHeightClass="tablet:max-h-[300px]"
+                  widthClass="tablet:w-[320px]"
+                  maxHeightClass="tablet:max-h-[420px]"
                   onClose={() => setOpenPopover(null)}
                 >
-                  <div role="listbox" aria-label="Seleccionar puerto de salida" className="space-y-1">
-                    {CRUISE_PORTS.map((port) => (
-                      <button
-                        key={port}
-                        type="button"
-                        role="option"
-                        aria-selected={departurePort === port}
-                        onClick={() => {
-                          setDeparturePort(port);
-                          setOpenPopover(null);
-                        }}
-                        className={`w-full px-3 min-h-[2.75rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${departurePort === port
-                          ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
-                          : 'text-[var(--ds-secondary)] hover:bg-[var(--ds-surface)]'
-                          }`}
-                      >
-                        {port}
-                      </button>
-                    ))}
-                  </div>
+                  {(() => {
+                    const normQ = portQuery
+                      .trim()
+                      .normalize('NFD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                      .toLowerCase();
+                    const filteredPorts = CRUISE_PORTS.filter((port) =>
+                      port
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .toLowerCase()
+                        .includes(normQ)
+                    );
+                    return (
+                      <div className="space-y-3 pb-4 tablet:pb-0">
+                        <InputField
+                          type="text"
+                          label="Puerto de salida"
+                          placeholder="Buscar puerto de salida"
+                          value={portQuery}
+                          isActive
+                          autoFocus
+                          onChange={(e) => setPortQuery(e.target.value)}
+                          onClear={() => setPortQuery('')}
+                          leftIcon={<FundamentalsIcon name="search" className="w-4 h-4 text-[var(--ds-secondary)]" />}
+                        />
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-[var(--ds-gray-700)] px-1.5 pb-1 border-b border-[var(--ds-gray-200)]">
+                            Sugerencias
+                          </p>
+                          {filteredPorts.length > 0 ? (
+                            <div role="listbox" aria-label="Seleccionar puerto de salida" className="space-y-1 desk:max-h-[260px] desk:overflow-y-auto pr-0.5">
+                              {filteredPorts.map((port) => {
+                                const active = departurePort === port;
+                                return (
+                                  <button
+                                    key={port}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    onClick={() => {
+                                      setDeparturePort(port);
+                                      setPortQuery('');
+                                      setOpenPopover(null);
+                                    }}
+                                    className={`w-full flex items-center justify-between gap-3 px-3 min-h-[2.75rem] rounded-lg text-sm text-left transition-colors cursor-pointer ${active
+                                      ? 'bg-[var(--ds-primary-25)] text-[var(--ds-primary)] font-semibold'
+                                      : 'text-[var(--ds-secondary)] font-normal hover:bg-[var(--ds-surface)]'
+                                      }`}
+                                  >
+                                    <span>{port}</span>
+                                    <SelectionIndicator selected={active} />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <p className="py-5 text-center text-xs text-[var(--ds-gray-700)]">
+                              No se encontraron puertos con "{portQuery}".
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </SearchLayerShell>
               </div>
             </div>

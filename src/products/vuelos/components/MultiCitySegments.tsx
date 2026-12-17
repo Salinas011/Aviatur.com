@@ -110,7 +110,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   }}
                   className={`group relative rounded-t-[var(--ds-radius-8)] desk:rounded-xl border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     originOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                      ? 'z-30 desk:bg-[var(--ds-white)] desk:border-[var(--ds-secondary)]'
                       : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                   }`}
                 >
@@ -218,7 +218,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                   }}
                   className={`group relative rounded-none desk:rounded-xl border-0 border-b border-[var(--ds-gray-200)] desk:border bg-[var(--ds-white)] px-3 pr-14 desk:px-2 wide:px-2.5 desk:pl-4 py-2 desk:py-1.5 transition-colors flex items-center gap-2.5 desk:gap-1.5 min-h-[3.5rem] desk:h-[3.5rem] cursor-text ${
                     destOpen
-                      ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                      ? 'z-30 desk:bg-[var(--ds-white)] desk:border-[var(--ds-secondary)]'
                       : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                   }`}
                 >
@@ -307,7 +307,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                 data-popover-owner={dateKey}
                 className={`group relative border-b border-[var(--ds-gray-200)] desk:rounded-xl desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
                   dateOpen
-                    ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                    ? 'z-30 desk:bg-[var(--ds-white)] desk:border-[var(--ds-secondary)]'
                     : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                 }`}
               >
@@ -366,7 +366,7 @@ export const MultiCitySegments: React.FC<MultiCitySegmentsProps> = ({
                 data-popover-owner={timeKey}
                 className={`group relative rounded-b-[var(--ds-radius-8)] desk:rounded-xl border-0 desk:border bg-[var(--ds-white)] px-3 desk:px-2 wide:px-2.5 py-2 desk:py-1.5 min-h-[3.5rem] desk:h-[3.5rem] flex items-center transition-colors ${
                   timeOpen
-                    ? 'z-30 ring-2 ring-[var(--ds-primary)]/15 desk:bg-[var(--ds-white)] desk:border-[var(--ds-primary)]'
+                    ? 'z-30 desk:bg-[var(--ds-white)] desk:border-[var(--ds-secondary)]'
                     : 'desk:bg-[var(--ds-surface)]/75 desk:border-transparent desk:hover:bg-[var(--ds-gray-100)]/90'
                 }`}
               >

@@ -167,7 +167,7 @@ export const InputField: React.FC<InputFieldProps> = ({
       resolvedState === 'error'
         ? 'text-[var(--ds-destructive)]'
         : isActive || isFocused
-          ? 'text-[var(--ds-primary)]'
+          ? 'text-[var(--ds-secondary)]'
           : 'text-[var(--ds-gray-700)]';
 
     return (

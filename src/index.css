@@ -505,6 +505,12 @@
   -webkit-overflow-scrolling: touch;
 }
 
+@media (min-width: 721px) {
+  .avia-snap-track {
+    scroll-padding-inline: 1.5rem;
+  }
+}
+
 .avia-snap-item {
   scroll-snap-align: start;
 }

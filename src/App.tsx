@@ -190,7 +190,7 @@ const MainContent: React.FC = () => {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1280px] mx-auto px-4 tablet:px-8 mb-3.5 tablet:mb-4">
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8 mb-3.5 tablet:mb-4">
           <h1
             key={heroTitle}
             className="text-2xl tablet:text-[28px] desk:text-[32px] font-bold text-[var(--ds-primary)] tablet:text-[var(--ds-white)] leading-tight tracking-tight animate-fade-in"
@@ -200,7 +200,7 @@ const MainContent: React.FC = () => {
         </div>
 
         {/* Buscador Unificado (productos movidos al Navbar) */}
-        <div className="w-full max-w-[1280px] mx-auto px-4 tablet:px-8 relative z-20">
+        <div className="w-full max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8 relative z-20">
           <div
             key={activeVertical}
             className="bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] animate-fade-in"

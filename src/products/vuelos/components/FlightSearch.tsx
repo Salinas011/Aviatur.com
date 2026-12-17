@@ -526,7 +526,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
       title="¿Quiénes viajan?"
       align={tripType === 'multiCity' ? 'left' : 'right'}
       widthClass="tablet:w-[360px]"
-      maxHeightClass="tablet:max-h-[540px]"
+      maxHeightClass="tablet:max-h-none tablet:overflow-visible"
       onClose={() => setOpenPopover(null)}
     >
       <PassengersCabinSelector
@@ -554,7 +554,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
       className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-xl border transition-colors flex items-center ${paxHasError
         ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
         : paxOpen
-          ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+          ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
           : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
         }`}
     >
@@ -573,11 +573,11 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
         />
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <span
-            className={`block text-[12px] font-medium leading-[1.3] truncate whitespace-nowrap transition-colors ${paxOpen ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}
+            className={`block text-[12px] font-medium leading-[1.3] truncate whitespace-nowrap transition-colors ${paxHasError ? 'text-[var(--ds-destructive)]' : paxOpen ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}
           >
             Pasajeros y clase
           </span>
-          <span className="block text-sm font-normal leading-[2rem] tablet:leading-[1.625rem] text-[var(--ds-secondary)] truncate avia-tabular">
+          <span className="block text-sm font-semibold leading-[2rem] tablet:leading-[1.625rem] text-[var(--ds-secondary)] truncate avia-tabular">
             {totalPassengers} {totalPassengers === 1 ? 'pasajero' : 'pasajeros'} · {cabinClass}
           </span>
         </div>
@@ -764,7 +764,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 className={`group relative rounded-xl border px-3 pr-14 tablet:pl-2.5 tablet:pr-5 desk:pl-2 desk:pr-4 wide:pl-2.5 wide:pr-5 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${originHasError
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : originOpen
-                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                     : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
@@ -881,7 +881,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                 className={`group relative rounded-xl border px-3 pr-14 tablet:px-2.5 desk:px-2 wide:px-2.5 tablet:pl-5 desk:pl-4 py-2 tablet:py-1.5 transition-colors flex items-center gap-2.5 tablet:gap-2 desk:gap-1.5 min-h-[3.5rem] tablet:h-[3.5rem] cursor-text ${destHasError
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : destOpen
-                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                     : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
@@ -985,7 +985,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                   className={`group relative w-full min-w-0 min-h-[3.5rem] tablet:h-[3.5rem] rounded-xl border px-2.5 desk:px-2 wide:px-2.5 py-1.5 flex flex-col justify-center transition-colors ${datesHasError
                     ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                     : datesOpen
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
@@ -995,7 +995,7 @@ export const FlightSearch: React.FC<FlightSearchProps> = ({ embedded = false }) 
                     onClick={() => setOpenPopover(datesOpen ? null : 'dates')}
                     aria-expanded={datesOpen}
                     aria-haspopup="dialog"
-                    className={`w-full text-left text-[12px] font-medium leading-[1.3] truncate cursor-pointer transition-colors ${datesOpen ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}
+                    className={`w-full text-left text-[12px] font-medium leading-[1.3] truncate cursor-pointer transition-colors ${datesHasError ? 'text-[var(--ds-destructive)]' : datesOpen ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}
                   >
                     Fechas de viaje
                   </button>

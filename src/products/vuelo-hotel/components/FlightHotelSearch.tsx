@@ -5,6 +5,7 @@ import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
 import { InputField } from '@shared/components/InputField';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { StyledSelect } from '@shared/components/StyledSelect';
 import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { FlightLocationAutocomplete } from '@products/vuelos/components/FlightLocationAutocomplete';
 import { searchFlightLocations, isSameFlightCity } from '@products/vuelos/data/flightLocations';
@@ -247,13 +248,6 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
             : 'bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-4 desk:p-4 wide:px-5 wide:py-4 space-y-3 tablet:space-y-2.5'
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-primary-50)] px-3 py-1 text-xs font-semibold text-[var(--ds-primary)]">
-            <FundamentalsIcon name="flights_and_hotels" className="w-3.5 h-3.5" />
-            <span>Vuelo + hotel en una sola reserva</span>
-          </span>
-        </div>
-
         <div className="relative z-20 flex flex-col desk:flex-row items-stretch desk:items-center gap-2.5">
           {/* Origen + Swap + Destino */}
           <div className="relative desk:flex-[1.5] min-w-0 grid grid-cols-1 tablet:grid-cols-2 gap-2.5 tablet:gap-1.5">
@@ -268,7 +262,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
               className={`group relative rounded-xl border px-3 pr-14 tablet:pr-5 tablet:pl-2.5 py-1.5 flex items-center gap-2 min-h-[3.5rem] cursor-text transition-colors ${validationField === 'origin' && validationError
                 ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                 : openPopover === 'origin'
-                  ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                   : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
@@ -361,7 +355,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
               className={`group relative rounded-xl border px-3 pr-14 tablet:pl-5 tablet:pr-2.5 py-1.5 flex items-center gap-2 min-h-[3.5rem] cursor-text transition-colors ${validationField === 'destination' && validationError
                 ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                 : openPopover === 'destination'
-                  ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                   : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
@@ -435,7 +429,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                   className={`relative desk:flex-[0.95] min-w-0 rounded-xl border px-2.5 py-1.5 min-h-[3.5rem] flex flex-col justify-center transition-colors ${validationField === 'dates' && validationError
                     ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                     : openPopover === 'dates'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
@@ -447,16 +441,16 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                     aria-haspopup="dialog"
                     className="w-full text-left cursor-pointer"
                   >
-                    <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">Fechas</span>
-                    <div className="flex items-center justify-between gap-2 min-h-[1.625rem]">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
+                    <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'dates' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>Fechas</span>
+                    <div className="w-full flex items-center gap-2.5 min-h-[1.625rem]">
+                      <span className="flex-1 min-w-0 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
-                        <span>{formatDisplayDate(checkIn)}</span>
+                        <span className="truncate">{formatDisplayDate(checkIn)}</span>
                       </span>
-                      <span aria-hidden="true" className="h-4 w-px bg-[var(--ds-gray-200)]" />
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
+                      <span aria-hidden="true" className="h-4 w-px bg-[var(--ds-gray-200)] shrink-0" />
+                      <span className="flex-1 min-w-0 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="calendar_month" className="w-4 h-4 shrink-0" />
-                        <span>{formatDisplayDate(checkOut)}</span>
+                        <span className="truncate">{formatDisplayDate(checkOut)}</span>
                       </span>
                     </div>
                   </button>
@@ -494,7 +488,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                   className={`relative desk:flex-[0.85] min-w-0 rounded-xl border px-2.5 py-1.5 min-h-[3.5rem] flex items-center transition-colors ${validationField === 'guests' && validationError
                     ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                     : openPopover === 'guests'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
@@ -507,7 +501,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                     className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">Viajeros</span>
+                      <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'guests' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>Viajeros</span>
                       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
                         <FundamentalsIcon name="person" className="w-4 h-4 shrink-0" />
                         <span>
@@ -527,7 +521,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                     title="Viajeros y habitaciones"
                     align="right"
                     widthClass="tablet:w-[372px]"
-                    maxHeightClass="tablet:max-h-[480px]"
+                    maxHeightClass="tablet:max-h-none tablet:overflow-visible"
                     onClose={() => setOpenPopover(null)}
                   >
                     <div className="flex-1 flex flex-col gap-4">
@@ -539,7 +533,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                               <button
                                 type="button"
                                 onClick={() => setDraftRooms((p) => p.filter((_, i) => i !== rIdx))}
-                                className="min-h-[2.75rem] px-2 text-xs font-medium text-[var(--ds-destructive)] hover:underline cursor-pointer"
+                                className="min-h-[2.75rem] tablet:min-h-[1.5rem] px-2 text-xs font-medium text-[var(--ds-destructive)] hover:underline cursor-pointer"
                               >
                                 Eliminar
                               </button>
@@ -610,11 +604,18 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                               <label htmlFor={`${room.id}-age-${cIdx}`} className="text-sm font-medium text-[var(--ds-secondary)]">
                                 Edad niño {cIdx + 1}
                               </label>
-                              <select
+                              <StyledSelect
                                 id={`${room.id}-age-${cIdx}`}
                                 value={age === null ? '' : String(age)}
-                                onChange={(e) => {
-                                  const v = e.target.value;
+                                placeholder="Seleccionar"
+                                ariaLabel={`Edad niño ${cIdx + 1}`}
+                                hasError={age === null && Boolean(guestsError)}
+                                className="w-[140px]"
+                                options={Array.from({ length: 18 }, (_, n) => ({
+                                  value: String(n),
+                                  label: `${n} ${n === 1 ? 'año' : 'años'}`,
+                                }))}
+                                onChange={(v) => {
                                   if (v !== '') {
                                     setGuestsError(null);
                                     setDraftRooms((prev) =>
@@ -626,13 +627,7 @@ export const FlightHotelSearch: React.FC<{ embedded?: boolean }> = ({ embedded =
                                     );
                                   }
                                 }}
-                                className="min-h-[2.75rem] w-[140px] px-3 rounded-[var(--ds-radius-8)] border border-[var(--color-avia-border)] text-sm bg-[var(--ds-white)] text-[var(--ds-secondary)]"
-                              >
-                                <option value="">Seleccionar</option>
-                                {Array.from({ length: 18 }, (_, n) => (
-                                  <option key={n} value={n}>{n} {n === 1 ? 'año' : 'años'}</option>
-                                ))}
-                              </select>
+                              />
                             </div>
                           ))}
                         </div>

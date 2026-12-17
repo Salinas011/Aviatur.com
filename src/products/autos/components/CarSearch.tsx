@@ -5,6 +5,7 @@ import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
 import { InputField } from '@shared/components/InputField';
 import { TravelDateRangePicker } from '@shared/components/TravelDateRangePicker';
 import { SearchLayerShell } from '@shared/components/SearchLayerShell';
+import { StyledSelect } from '@shared/components/StyledSelect';
 import { ValidationTooltip } from '@shared/components/ValidationTooltip';
 import { FlightLocationAutocomplete } from '@products/vuelos/components/FlightLocationAutocomplete';
 import { searchFlightLocations } from '@products/vuelos/data/flightLocations';
@@ -192,7 +193,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
             className={`relative flex-[1.2] min-w-0 rounded-xl border px-3 py-1.5 min-h-[3.5rem] flex items-center cursor-text transition-colors ${validationField === 'pickup' && validationError
               ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
               : openPopover === 'pickup'
-                ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                 : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
               }`}
           >
@@ -265,11 +266,11 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                 setOpenPopover('dropoff');
                 if (!isMobileViewport) dropoffRef.current?.focus();
               }}
-              className={`relative flex-1 min-w-0 rounded-[var(--ds-radius-8)] border bg-[var(--ds-white)] px-3 py-1.5 min-h-[3.5rem] flex items-center cursor-text transition-colors ${validationField === 'dropoff' && validationError
+              className={`relative flex-1 min-w-0 rounded-xl border px-3 py-1.5 min-h-[3.5rem] flex items-center cursor-text transition-colors ${validationField === 'dropoff' && validationError
                 ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                 : openPopover === 'dropoff'
-                  ? 'z-30 border-[var(--ds-secondary)] ring-2 ring-[var(--ds-secondary)]/15'
-                  : 'border-[var(--color-avia-border)] hover:border-[var(--ds-gray-700)]'
+                  ? 'z-30 bg-[var(--ds-white)] border-[var(--ds-secondary)]'
+                  : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <ValidationTooltip message={validationField === 'dropoff' ? validationError : null} onDismiss={clearValidation} />
@@ -342,7 +343,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                 className={`relative desk:flex-1 min-w-0 rounded-xl border px-3 py-1.5 min-h-[3.5rem] flex items-center justify-between gap-2 transition-colors ${validationField === 'pickupDate' && validationError
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : openPopover === 'pickupDate'
-                    ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                     : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
@@ -354,7 +355,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   aria-haspopup="dialog"
                   className="flex-1 min-w-0 text-left cursor-pointer"
                 >
-                  <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
+                  <span className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${openPopover === 'pickupDate' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     Recogida
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular">
@@ -363,19 +364,19 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   </span>
                 </button>
                 <span aria-hidden="true" className="h-5 w-px bg-[var(--ds-gray-200)] shrink-0" />
-                <label className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ds-secondary)] shrink-0">
+                <div className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ds-secondary)] shrink-0">
                   <FundamentalsIcon name="schedule" className="w-3.5 h-3.5 text-[var(--ds-gray-700)]" />
-                  <select
-                    aria-label="Hora de recogida"
+                  <StyledSelect
+                    size="compact"
+                    variant="inline"
+                    align="right"
+                    ariaLabel="Hora de recogida"
                     value={pickupTime}
-                    onChange={(e) => setPickupTime(e.target.value)}
-                    className="min-h-[2.75rem] tablet:min-h-0 bg-transparent text-xs font-semibold text-[var(--ds-secondary)] cursor-pointer focus:outline-hidden"
-                  >
-                    {CAR_HOURS.map((h) => (
-                      <option key={h} value={h}>{h}</option>
-                    ))}
-                  </select>
-                </label>
+                    className="w-[106px]"
+                    options={CAR_HOURS.map((h) => ({ value: h, label: h }))}
+                    onChange={setPickupTime}
+                  />
+                </div>
 
                 <SearchLayerShell
                   open={openPopover === 'pickupDate'}
@@ -410,7 +411,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                 className={`relative desk:flex-1 min-w-0 rounded-xl border px-3 py-1.5 min-h-[3.5rem] flex items-center justify-between gap-2 transition-colors ${validationField === 'dropoffDate' && validationError
                   ? 'z-30 bg-[var(--ds-destructive-50)]/40 border-[var(--ds-destructive)]'
                   : openPopover === 'dropoffDate'
-                    ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                    ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                     : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                   }`}
               >
@@ -422,7 +423,7 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   aria-haspopup="dialog"
                   className="flex-1 min-w-0 text-left cursor-pointer"
                 >
-                  <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
+                  <span className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${openPopover === 'dropoffDate' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     Entrega
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ds-secondary)] avia-tabular">
@@ -431,19 +432,19 @@ export const CarSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false }
                   </span>
                 </button>
                 <span aria-hidden="true" className="h-5 w-px bg-[var(--ds-gray-200)] shrink-0" />
-                <label className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ds-secondary)] shrink-0">
+                <div className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ds-secondary)] shrink-0">
                   <FundamentalsIcon name="schedule" className="w-3.5 h-3.5 text-[var(--ds-gray-700)]" />
-                  <select
-                    aria-label="Hora de entrega"
+                  <StyledSelect
+                    size="compact"
+                    variant="inline"
+                    align="right"
+                    ariaLabel="Hora de entrega"
                     value={dropoffTime}
-                    onChange={(e) => setDropoffTime(e.target.value)}
-                    className="min-h-[2.75rem] tablet:min-h-0 bg-transparent text-xs font-semibold text-[var(--ds-secondary)] cursor-pointer focus:outline-hidden"
-                  >
-                    {CAR_HOURS.map((h) => (
-                      <option key={h} value={h}>{h}</option>
-                    ))}
-                  </select>
-                </label>
+                    className="w-[106px]"
+                    options={CAR_HOURS.map((h) => ({ value: h, label: h }))}
+                    onChange={setDropoffTime}
+                  />
+                </div>
 
                 <SearchLayerShell
                   open={openPopover === 'dropoffDate'}

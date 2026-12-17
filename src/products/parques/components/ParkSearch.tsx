@@ -179,7 +179,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
               <span className="flex items-center gap-2.5 min-w-0">
                 <FundamentalsIcon name="attractions" className="w-5 h-5 text-[var(--ds-secondary)] shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
+                  <span className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${activeModal === 'park' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     ¿A qué parque le gustaría ir?
                   </span>
                   <span className="block text-sm font-semibold text-[var(--ds-secondary)] truncate">
@@ -209,7 +209,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="location_on" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
+                      <span className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${activeModal === 'venue' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                         ¿A qué sede le gustaría ir?
                       </span>
                       <span className="block text-sm font-semibold text-[var(--ds-secondary)] truncate">
@@ -235,13 +235,13 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer transition-colors ${validationField === 'date' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'date'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <FundamentalsIcon name="calendar_month" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                    <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'date' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                       Fecha de inicio
                     </span>
                     <span className="block text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
@@ -286,14 +286,14 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${validationField === 'tickets' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'tickets'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="person" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                      <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'tickets' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                         Tickets
                       </span>
                       <span className="block text-sm font-semibold text-[var(--ds-secondary)] avia-tabular truncate">
@@ -312,7 +312,7 @@ export const ParkSearch: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   title="Cantidad de tickets"
                   align="right"
                   widthClass="tablet:w-[320px]"
-                  maxHeightClass="tablet:max-h-[340px]"
+                  maxHeightClass="tablet:max-h-none tablet:overflow-visible"
                   onClose={() => setOpenPopover(null)}
                 >
                   <div className="space-y-4">

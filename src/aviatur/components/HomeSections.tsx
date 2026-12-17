@@ -494,7 +494,7 @@ export const HomeSections: React.FC = () => {
   const activeRecentCount = isHoteles ? recentHotelSearches.length : recentSearches.length;
 
   const hotelsDealsSection = (
-    <section className="max-w-[1280px] mx-auto px-4 tablet:px-8" aria-labelledby="hotels-deals-heading">
+    <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8" aria-labelledby="hotels-deals-heading">
       <ScrollReveal>
         <div className="mb-5">
           <h2
@@ -511,7 +511,7 @@ export const HomeSections: React.FC = () => {
         <div
           ref={hotelsTrackRef}
           onScroll={hotelsCarousel.sync}
-          className="flex gap-5 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:mx-0 tablet:px-0"
+          className="flex gap-5 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:-mx-6 tablet:px-6 desk:mx-0 desk:px-0"
         >
           {HOTEL_DEALS.map((hotel, idx) => (
             <button
@@ -547,7 +547,7 @@ export const HomeSections: React.FC = () => {
                       ))}
                     </div>
                     {hotel.discountPercent ? (
-                      <span className="inline-flex items-center rounded-full bg-[var(--ds-destructive-50)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-destructive)] border border-[var(--ds-destructive)]/15 shrink-0">
+                      <span className="inline-flex items-center rounded-full bg-[var(--ds-success-50)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-success-800)] shrink-0">
                         Hasta {hotel.discountPercent} % de dto.
                       </span>
                     ) : null}
@@ -581,15 +581,15 @@ export const HomeSections: React.FC = () => {
                       </span>
                     ) : null}
                   </div>
-                  <div className="flex items-baseline justify-start gap-1">
-                    <span
-                      key={currency}
-                      className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular leading-tight animate-fade-in"
-                    >
-                      {formatCurrency(hotel.pricePerNightCOP, currency)}
-                    </span>
-                    <span className="text-xs leading-[1.4] text-[var(--ds-gray-800)]">/ noche</span>
-                  </div>
+                  <span
+                    key={currency}
+                    className="text-xl font-extrabold text-[var(--ds-primary)] avia-tabular block leading-tight animate-fade-in"
+                  >
+                    {formatCurrency(hotel.pricePerNightCOP, currency)}
+                  </span>
+                  <span className="block text-xs leading-[1.4] text-[var(--ds-gray-700)]">
+                    Por noche
+                  </span>
                 </div>
               </div>
             </button>
@@ -617,7 +617,7 @@ export const HomeSections: React.FC = () => {
       <div className="pt-6 pb-0 tablet:pt-8 desk:pt-10 space-y-10 tablet:space-y-12 desk:space-y-14">
         {/* 1. Continúe su búsqueda (carrusel horizontal de una sola fila con entrada escalonada rápida) */}
         {activeRecentCount > 0 && (
-          <section className="max-w-[1280px] mx-auto px-4 tablet:px-8" aria-labelledby="recent-searches-heading">
+          <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8" aria-labelledby="recent-searches-heading">
             <ScrollReveal>
               <div className="mb-4">
                 <h2
@@ -634,7 +634,7 @@ export const HomeSections: React.FC = () => {
               <div
                 ref={recentTrackRef}
                 onScroll={recentCarousel.sync}
-                className="flex gap-3 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:mx-0 tablet:px-0"
+                className="flex gap-3 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:-mx-6 tablet:px-6 desk:mx-0 desk:px-0"
               >
                 {isHoteles
                   ? recentHotelSearches.slice(0, 8).map((item, idx) => {
@@ -684,13 +684,13 @@ export const HomeSections: React.FC = () => {
                             <p className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] truncate">
                               {destCity}
                             </p>
-                            <p className="flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular truncate">
+                            <p className="min-w-0 flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular">
                               <FundamentalsIcon name="calendar_month" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>{dateLabel}</span>
+                              <span className="min-w-0 flex-1 truncate">{dateLabel}</span>
                             </p>
-                            <p className="flex items-center gap-1.5 text-sm text-[var(--ds-gray-800)] avia-tabular truncate">
+                            <p className="min-w-0 flex items-center gap-1.5 text-sm text-[var(--ds-gray-800)] avia-tabular">
                               <FundamentalsIcon name="person" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>
+                              <span className="min-w-0 flex-1 truncate">
                                 {item.guests} {item.guests === 1 ? 'huésped' : 'huéspedes'} · {item.rooms} {item.rooms === 1 ? 'hab.' : 'habs.'}
                               </span>
                             </p>
@@ -767,13 +767,13 @@ export const HomeSections: React.FC = () => {
                             <p className="text-sm tablet:text-base font-bold text-[var(--ds-secondary)] truncate">
                               {originCity} → {destCity}
                             </p>
-                            <p className="flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular truncate">
+                            <p className="min-w-0 flex items-center gap-1.5 text-sm leading-[1.4] text-[var(--ds-gray-800)] avia-tabular">
                               <FundamentalsIcon name="calendar_month" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>{dateLabel}</span>
+                              <span className="min-w-0 flex-1 truncate">{dateLabel}</span>
                             </p>
-                            <p className="flex items-center gap-1.5 text-sm text-[var(--ds-gray-800)] avia-tabular truncate">
+                            <p className="min-w-0 flex items-center gap-1.5 text-sm text-[var(--ds-gray-800)] avia-tabular">
                               <FundamentalsIcon name="person" className="w-3.5 h-3.5 text-[var(--ds-gray-700)] shrink-0" />
-                              <span>
+                              <span className="min-w-0 flex-1 truncate">
                                 {item.passengersCount} {item.passengersCount === 1 ? 'pasajero' : 'pasajeros'} · {item.cabinClass}
                               </span>
                             </p>
@@ -815,7 +815,7 @@ export const HomeSections: React.FC = () => {
         {/* 2. Campaña promocional de temporada (separa Continúe su búsqueda de Vuelos baratos y evita banners contiguos) */}
         <section
           id="ofertas-aviatur"
-          className="max-w-[1280px] mx-auto px-4 tablet:px-8 scroll-mt-20"
+          className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8 scroll-mt-20"
           aria-label="Campaña promocional de temporada"
         >
           <ScrollReveal>
@@ -830,7 +830,7 @@ export const HomeSections: React.FC = () => {
 
               <div className="relative z-10 self-start">
                 {promoBanner ? (
-                  <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-[var(--ds-white)] border border-[var(--ds-white)]/30">
+                  <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-[var(--ds-white)]">
                     {promoBanner.badge}
                   </span>
                 ) : (
@@ -851,18 +851,7 @@ export const HomeSections: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap tablet:flex-col items-center tablet:items-end justify-between gap-3 shrink-0">
-                  <div className="tablet:text-right">
-                    <span className="block text-xs leading-[1.4] text-[var(--ds-white)]/90">
-                      {promoBanner?.priceLabel ?? 'Desde · Ida y vuelta'}
-                    </span>
-                    <span
-                      key={currency}
-                      className="text-2xl tablet:text-3xl font-extrabold text-[var(--ds-white)] avia-tabular leading-tight block animate-fade-in"
-                    >
-                      {formatCurrency(promoBanner?.priceCOP ?? 289900, currency)}
-                    </span>
-                  </div>
+                <div className="flex items-center shrink-0">
                   <Button
                     type="button"
                     variant="secondary"
@@ -901,7 +890,7 @@ export const HomeSections: React.FC = () => {
 
         {/* 3. Sección principal según vertical: Hospedajes recomendados en Hoteles, Vuelos baratos en el resto */}
         {isHoteles ? hotelsDealsSection : (
-          <section className="max-w-[1280px] mx-auto px-4 tablet:px-8" aria-labelledby="flights-deals-heading">
+          <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8" aria-labelledby="flights-deals-heading">
             <ScrollReveal>
               <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-4 mb-4">
                 <div>
@@ -951,8 +940,9 @@ export const HomeSections: React.FC = () => {
                         </div>
                         <div className="pt-3 border-t border-[var(--ds-gray-200)]">
                           <div className="space-y-1.5">
-                            <div className="h-3 w-20 rounded avia-skeleton" />
+                            <div className="h-3 w-14 rounded avia-skeleton" />
                             <div className="h-5 w-24 rounded avia-skeleton" />
+                            <div className="h-3 w-20 rounded avia-skeleton" />
                           </div>
                         </div>
                       </div>
@@ -964,7 +954,7 @@ export const HomeSections: React.FC = () => {
                   <div
                     ref={flightsTrackRef}
                     onScroll={flightsCarousel.sync}
-                    className="flex gap-4 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:mx-0 tablet:px-0"
+                    className="flex gap-4 overflow-x-auto no-scrollbar avia-snap-track pt-1.5 pb-3 -mx-4 px-4 tablet:-mx-6 tablet:px-6 desk:mx-0 desk:px-0"
                   >
                     {visibleFlightDeals.map((deal, idx) => {
                       const originCity = deal.origin.split(' (')[0];
@@ -1042,7 +1032,7 @@ export const HomeSections: React.FC = () => {
         )}
 
         {/* 4. Dupla de Banners Visuales con Precio (CTAs unificados y scrim WCAG AA) */}
-        <section className="max-w-[1280px] mx-auto px-4 tablet:px-8" aria-label="Ofertas destacadas de paquetes y vuelos">
+        <section className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8" aria-label="Ofertas destacadas de paquetes y vuelos">
           <ScrollReveal>
             <div className="mb-5">
               <h2 className={SECTION_HEADING_CLASS}>
@@ -1053,10 +1043,10 @@ export const HomeSections: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 tablet:grid-cols-2 gap-5">
+            <div className="flex gap-4 overflow-x-auto no-scrollbar avia-snap-track pt-1 pb-2 -mx-4 px-4 tablet:-mx-6 tablet:px-6 desk:mx-0 desk:px-0 desk:py-0 desk:grid desk:grid-cols-2 desk:gap-5 desk:overflow-visible">
               {/* Banner A: San Andrés Todo Incluido */}
-              <ScrollReveal>
-                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
+              <ScrollReveal className="h-full w-[82vw] tablet:w-[68vw] shrink-0 avia-snap-item desk:w-auto desk:shrink">
+                <article className="group relative h-full rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
                   <img
                     src="/assets/home/san-andres.jpg"
                     alt="Playa de arena blanca y mar de siete colores en San Andrés"
@@ -1073,7 +1063,7 @@ export const HomeSections: React.FC = () => {
                   </div>
 
                   <div className="relative z-10 space-y-1.5">
-                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)] border border-[var(--ds-white)]/30">
+                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)]">
                       Hasta 20 % de dto.
                     </span>
                     <h3 className="text-xl tablet:text-2xl font-bold leading-snug text-[var(--ds-white)]">
@@ -1082,23 +1072,7 @@ export const HomeSections: React.FC = () => {
                     <p className="text-sm tablet:text-base leading-[1.4] text-[var(--ds-white)]/95">
                       Bogotá · Directo + 4 noches todo incluido
                     </p>
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/90">
-                            Desde · por persona
-                          </span>
-                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/75 line-through avia-tabular">
-                            {formatCurrency(2096000, currency)}
-                          </span>
-                        </div>
-                        <span
-                          key={currency}
-                          className="text-xl tablet:text-2xl font-extrabold text-[var(--ds-white)] avia-tabular block leading-tight animate-fade-in"
-                        >
-                          {formatCurrency(1677000, currency)}
-                        </span>
-                      </div>
+                    <div className="pt-2 flex items-center justify-start">
                       <Button
                         type="button"
                         variant="secondary"
@@ -1114,8 +1088,8 @@ export const HomeSections: React.FC = () => {
               </ScrollReveal>
 
               {/* Banner B: Riviera Maya / Cancún */}
-              <ScrollReveal delayMs={80}>
-                <article className="group relative rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
+              <ScrollReveal delayMs={80} className="h-full w-[82vw] tablet:w-[68vw] shrink-0 avia-snap-item desk:w-auto desk:shrink">
+                <article className="group relative h-full rounded-2xl overflow-hidden min-h-[290px] tablet:min-h-[320px] flex flex-col justify-between gap-6 p-6 tablet:p-7 bg-[var(--ds-secondary)] text-[var(--ds-white)]">
                   <img
                     src="https://images.unsplash.com/photo-1510097467424-192d713fd8b2?auto=format&fit=crop&w=1000&q=80"
                     alt="Costa caribeña con palmeras en Riviera Maya"
@@ -1132,7 +1106,7 @@ export const HomeSections: React.FC = () => {
                   </div>
 
                   <div className="relative z-10 space-y-1.5">
-                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)] border border-[var(--ds-white)]/30">
+                    <span className="inline-flex items-center rounded-full bg-[var(--ds-white)]/15 backdrop-blur-sm px-2.5 py-0.5 text-xs font-semibold text-[var(--ds-white)]">
                       Hasta 25 % de dto.
                     </span>
                     <h3 className="text-xl tablet:text-2xl font-bold leading-snug text-[var(--ds-white)]">
@@ -1141,23 +1115,7 @@ export const HomeSections: React.FC = () => {
                     <p className="text-sm tablet:text-base leading-[1.4] text-[var(--ds-white)]/95">
                       Bogotá · Vuelo + 5 noches todo incluido
                     </p>
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/90">
-                            Desde · por persona
-                          </span>
-                          <span className="text-xs leading-[1.4] text-[var(--ds-white)]/75 line-through avia-tabular">
-                            {formatCurrency(4097000, currency)}
-                          </span>
-                        </div>
-                        <span
-                          key={currency}
-                          className="text-xl tablet:text-2xl font-extrabold text-[var(--ds-white)] avia-tabular block leading-tight animate-fade-in"
-                        >
-                          {formatCurrency(3073000, currency)}
-                        </span>
-                      </div>
+                    <div className="pt-2 flex items-center justify-start">
                       <Button
                         type="button"
                         variant="secondary"
@@ -1181,7 +1139,7 @@ export const HomeSections: React.FC = () => {
         {/* 5b. Banda compacta de Formas de Pago y Financiación */}
         <section
           id="medios-de-pago"
-          className="max-w-[1280px] mx-auto px-4 tablet:px-8"
+          className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8"
           aria-label="Medios de pago y opciones de financiación"
         >
           <ScrollReveal>
@@ -1248,7 +1206,7 @@ export const HomeSections: React.FC = () => {
           aria-labelledby="faq-heading"
         >
           <ScrollReveal>
-            <div className="max-w-[1280px] mx-auto px-4 tablet:px-8">
+            <div className="max-w-[1280px] mx-auto px-4 tablet:px-6 desk:px-8">
               <div className="mb-4">
                 <h2 id="faq-heading" className={SECTION_HEADING_CLASS}>
                   Preguntas frecuentes

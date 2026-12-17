@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FundamentalsIcon } from '@shared/components/FundamentalsIcon';
 import { useScrollLock } from '@shared/utils/useScrollLock';
+import { useViewportPopoverPosition } from '@shared/utils/useViewportPopoverPosition';
 
 export interface SearchLayerShellProps {
   open: boolean;
   isMobileViewport: boolean;
   title: string;
-  align?: 'left' | 'right';
+  align?: 'left' | 'right' | 'center';
   widthClass?: string;
   maxHeightClass?: string;
   onClose: () => void;
@@ -31,6 +32,12 @@ export const SearchLayerShell: React.FC<SearchLayerShellProps> = ({
   const [prevOpen, setPrevOpen] = useState(open);
   const [shouldRender, setShouldRender] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const { shiftX, openAbove } = useViewportPopoverPosition(
+    shouldRender && !isClosing,
+    popoverRef,
+    !isMobileViewport
+  );
 
   if (open !== prevOpen) {
     setPrevOpen(open);
@@ -59,9 +66,11 @@ export const SearchLayerShell: React.FC<SearchLayerShellProps> = ({
   const alignClass =
     align === 'right'
       ? 'tablet:right-0 tablet:left-auto'
-      : align === 'left'
-        ? 'tablet:left-0 tablet:right-auto'
-        : '';
+      : align === 'center'
+        ? 'tablet:left-1/2 tablet:-translate-x-1/2'
+        : align === 'left'
+          ? 'tablet:left-0 tablet:right-auto'
+          : '';
 
   if (isMobileViewport && typeof document !== 'undefined') {
     return createPortal(
@@ -113,10 +122,16 @@ export const SearchLayerShell: React.FC<SearchLayerShellProps> = ({
 
   return (
     <div
+      ref={popoverRef}
       role="dialog"
       aria-label={title}
       onClick={(e) => e.stopPropagation()}
-      className={`absolute top-[calc(100%+8px)] z-50 bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-4 overflow-y-auto ${
+      style={{
+        translate: shiftX !== 0 ? `${shiftX}px 0` : undefined,
+      }}
+      className={`absolute ${
+        openAbove ? 'bottom-[calc(100%+8px)] top-auto' : 'top-[calc(100%+8px)]'
+      } z-50 bg-[var(--ds-white)] rounded-2xl border border-[var(--ds-gray-200)] shadow-[var(--ds-shadow-lg)] p-4 overflow-y-auto ${
         isClosing ? 'animate-scale-out pointer-events-none' : 'animate-scale-in'
       } ${alignClass} ${widthClass} ${maxHeightClass}`}
     >

@@ -181,14 +181,14 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
               className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${validationField === 'region' && validationError
                 ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                 : openPopover === 'region'
-                  ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                  ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                   : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                 }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <FundamentalsIcon name="location_on" className="w-5 h-5 text-[var(--ds-secondary)] shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                  <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'region' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                     ¿A dónde va?
                   </span>
                   <span className={`block text-sm truncate ${region ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
@@ -256,13 +256,13 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer transition-colors ${validationField === 'dates' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'dates'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <FundamentalsIcon name="calendar_month" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3] truncate">
+                    <span className={`block text-[12px] font-medium leading-[1.3] truncate transition-colors ${openPopover === 'dates' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                       Seleccione un rango de fechas
                     </span>
                     <span className={`block text-sm avia-tabular truncate ${startDate && endDate ? 'text-[var(--ds-secondary)] font-semibold' : 'text-[var(--ds-gray-600)]'}`}>
@@ -315,14 +315,14 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                   className={`w-full min-h-[3.5rem] rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${validationField === 'travelers' && validationError
                     ? 'border-[var(--ds-destructive)] bg-[var(--ds-destructive-50)]/40'
                     : openPopover === 'travelers'
-                      ? 'bg-[var(--ds-white)] border-[var(--ds-primary)] ring-2 ring-[var(--ds-primary)]/15'
+                      ? 'bg-[var(--ds-white)] border-[var(--ds-secondary)]'
                       : 'bg-[var(--ds-surface)]/75 border-transparent hover:bg-[var(--ds-gray-100)]/90'
                     }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FundamentalsIcon name="person" className="w-4 h-4 text-[var(--ds-secondary)] shrink-0" />
                     <span className="min-w-0">
-                      <span className="block text-[12px] font-medium text-[var(--ds-gray-800)] leading-[1.3]">
+                      <span className={`block text-[12px] font-medium leading-[1.3] transition-colors ${openPopover === 'travelers' ? 'text-[var(--ds-secondary)]' : 'text-[var(--ds-gray-800)]'}`}>
                         Viajeros
                       </span>
                       <span className="block text-sm text-[var(--ds-secondary)] font-semibold avia-tabular truncate">
@@ -342,7 +342,7 @@ export const AssistanceSearch: React.FC<{ embedded?: boolean }> = ({ embedded = 
                   title="Cantidad de viajeros"
                   align="right"
                   widthClass="tablet:w-[340px]"
-                  maxHeightClass="tablet:max-h-[420px]"
+                  maxHeightClass="tablet:max-h-none tablet:overflow-visible"
                   onClose={() => setOpenPopover(null)}
                 >
                   <div className="space-y-4">
